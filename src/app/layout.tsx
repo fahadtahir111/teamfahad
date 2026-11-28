@@ -6,7 +6,6 @@ import { PageTransition } from "@/components/PageTransition";
 import { SmoothScroll } from "@/components/SmoothScroll";
 import { ClientProviders } from "@/components/providers/ClientProviders";
 import { LayoutWrapper } from "@/components/layout/LayoutWrapper";
-import { Stage } from "@/components/r3f/Stage";
 
 /**
  * Real typefaces, self-hosted by next/font — no runtime request to Google.
@@ -46,9 +45,6 @@ export default function RootLayout({
     >
       <body className="antialiased relative" suppressHydrationWarning>
         <ClientProviders>
-          {/* The one WebGL canvas for the whole app. Renders nothing unless the
-              current route registers a scene AND the client supports WebGL. */}
-          <Stage />
           <CustomCursor />
           <LayoutWrapper>
             <SmoothScroll>

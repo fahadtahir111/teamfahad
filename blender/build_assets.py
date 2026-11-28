@@ -345,64 +345,168 @@ def box(name, size, loc, material):
     return o
 
 
+def beveled(name, size, loc, material, width=0.005, segments=3):
+    """
+    A box with its edges taken off.
+
+    Perfectly sharp 90-degree edges are the clearest tell that something was
+    modelled rather than photographed: real sheet metal and mouldings always
+    carry a small radius that catches a highlight. Every cabinet part goes
+    through here.
+    """
+    o = box(name, size, loc, material)
+    m = o.modifiers.new("Bevel", "BEVEL")
+    m.width = width
+    m.segments = segments
+    m.limit_method = "ANGLE"
+    m.angle_limit = math.radians(40)
+    shade_smooth(o)
+    return o
+
+
+def tube(name, radius, depth, loc, material, axis="Z", verts=20):
+    bpy.ops.mesh.primitive_cylinder_add(radius=radius, depth=depth,
+                                        vertices=verts, location=loc)
+    o = bpy.context.active_object
+    o.name = name
+    if axis == "X":
+        o.rotation_euler = (0, math.radians(90), 0)
+    elif axis == "Y":
+        o.rotation_euler = (math.radians(90), 0, 0)
+    bpy.ops.object.transform_apply(rotation=True)
+    o.data.materials.append(material)
+    shade_smooth(o)
+    return o
+
+
+def emissive(name, colour, strength):
+    mat = bpy.data.materials.new(name)
+    mat.use_nodes = True
+    nt = mat.node_tree
+    em = nt.nodes.new("ShaderNodeEmission")
+    em.inputs[0].default_value = (colour[0], colour[1], colour[2], 1.0)
+    em.inputs[1].default_value = strength
+    nt.links.new(em.outputs[0], nt.nodes["Material Output"].inputs["Surface"])
+    return mat
+
+
 def build_fridge():
     """
-    Upright glass-door cooler. Doors are separate objects with their origins
-    ON THE HINGE EDGE — without that the brief's door-opening animation
-    rotates about the centre and looks wrong.
-    """
-    body_mat = pbr("MAT_Fridge_Body", (0.06, 0.06, 0.07), 0.85, 0.35)
-    trim_mat = pbr("MAT_Fridge_Trim", (0.55, 0.56, 0.58), 1.0, 0.28)
-    glass_mat = pbr("MAT_Fridge_Glass", (0.75, 0.82, 0.85), 0.0, 0.05, alpha=0.18)
-    shelf_mat = pbr("MAT_Fridge_Shelf", (0.3, 0.31, 0.33), 0.9, 0.3)
-    light_mat = bpy.data.materials.new("MAT_Fridge_Light")
-    light_mat.use_nodes = True
-    em = light_mat.node_tree.nodes.new("ShaderNodeEmission")
-    em.inputs[0].default_value = (0.85, 0.93, 1.0, 1.0)
-    em.inputs[1].default_value = 6.0
-    out = light_mat.node_tree.nodes["Material Output"]
-    light_mat.node_tree.links.new(em.outputs[0], out.inputs["Surface"])
+    Upright glass-door merchandiser cooler.
 
-    W, D, H = 0.78, 0.62, 1.95
+    Rebuilt from a stack of plain cubes into something that reads as a real
+    appliance. What was missing and now is not:
+
+      * bevels on every edge - the main reason the first pass looked like CG
+      * door furniture: tubular handles, hinge barrels, a rubber gasket
+      * a lit header panel, the way a shop cooler is branded
+      * glass shelves with a front trim strip rather than solid slabs
+      * LED strips under each shelf, not a single bar at the top
+      * kickplate, vent grille and levelling feet at the base
+      * a pale interior liner, so the cabinet bounces light instead of
+        swallowing it
+
+    The door origins still sit ON THE HINGE EDGE; that is what lets a scene
+    swing them properly rather than spinning them about their centres.
+    """
+    steel = pbr("MAT_Fridge_Steel", (0.30, 0.31, 0.33), 0.95, 0.34)
+    dark = pbr("MAT_Fridge_Shell", (0.045, 0.046, 0.050), 0.60, 0.42)
+    alu = pbr("MAT_Fridge_Alu", (0.72, 0.73, 0.76), 1.00, 0.22)
+    liner = pbr("MAT_Fridge_Liner", (0.62, 0.65, 0.70), 0.10, 0.46)
+    rubber = pbr("MAT_Fridge_Gasket", (0.025, 0.025, 0.028), 0.0, 0.80)
+    glass = pbr("MAT_Fridge_Glass", (0.82, 0.88, 0.92), 0.0, 0.03, alpha=0.12)
+    led = emissive("MAT_Fridge_LED", (0.82, 0.91, 1.00), 7.0)
+    header = emissive("MAT_Fridge_Header", (1.00, 0.29, 0.07), 1.9)
+
+    W, D, H = 0.72, 0.66, 1.98
     objs = []
 
-    objs.append(box("Fridge_Back", (W, 0.04, H), (0, D / 2, H / 2), body_mat))
-    objs.append(box("Fridge_Side_L", (0.05, D, H), (-W / 2, 0, H / 2), body_mat))
-    objs.append(box("Fridge_Side_R", (0.05, D, H), (W / 2, 0, H / 2), body_mat))
-    objs.append(box("Fridge_Top", (W, D, 0.06), (0, 0, H), body_mat))
-    objs.append(box("Fridge_Base", (W, D, 0.12), (0, 0, 0.06), body_mat))
-    objs.append(box("Fridge_Header", (W, D, 0.16), (0, 0, H - 0.08), trim_mat))
+    # --- cabinet shell ----------------------------------------------------
+    objs.append(beveled("Fridge_Side_L", (0.040, D, H - 0.10),
+                        (-W / 2, 0, (H - 0.10) / 2 + 0.10), dark))
+    objs.append(beveled("Fridge_Side_R", (0.040, D, H - 0.10),
+                        (W / 2, 0, (H - 0.10) / 2 + 0.10), dark))
+    objs.append(beveled("Fridge_Top", (W, D, 0.055), (0, 0, H - 0.028), dark))
+    objs.append(beveled("Fridge_Back", (W - 0.08, 0.035, H - 0.20),
+                        (0, D / 2 - 0.02, (H - 0.20) / 2 + 0.14), liner))
 
-    for i, z in enumerate((0.42, 0.78, 1.14, 1.50), start=1):
-        objs.append(box(f"Fridge_Shelf_{i:02d}", (W - 0.10, D - 0.08, 0.015),
-                        (0, 0.01, z), shelf_mat))
+    # Pale liner so the interior bounces the LED light instead of eating it.
+    objs.append(beveled("Fridge_Liner_L", (0.016, D - 0.10, H - 0.30),
+                        (-W / 2 + 0.028, -0.02, (H - 0.30) / 2 + 0.16), liner))
+    objs.append(beveled("Fridge_Liner_R", (0.016, D - 0.10, H - 0.30),
+                        (W / 2 - 0.028, -0.02, (H - 0.30) / 2 + 0.16), liner))
+    objs.append(beveled("Fridge_Liner_Floor", (W - 0.09, D - 0.10, 0.018),
+                        (0, -0.02, 0.165), liner))
 
-    objs.append(box("Fridge_Light_Interior", (W - 0.14, 0.03, 0.02),
-                    (0, -D / 2 + 0.08, H - 0.20), light_mat))
+    # --- base: plinth, kickplate, vent slots, levelling feet ---------------
+    objs.append(beveled("Fridge_Plinth", (W, D, 0.095), (0, 0, 0.105), dark))
+    objs.append(beveled("Fridge_Kickplate", (W - 0.02, 0.018, 0.070),
+                        (0, -D / 2 + 0.004, 0.100), steel))
+    for i in range(9):
+        objs.append(beveled("Fridge_Vent_%02d" % (i + 1), (0.052, 0.010, 0.008),
+                            (-0.28 + i * 0.07, -D / 2 - 0.004, 0.100), dark,
+                            width=0.0015, segments=2))
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            nm = "Fridge_Foot_%s%s" % ("L" if sx < 0 else "R", "F" if sy < 0 else "B")
+            objs.append(tube(nm, 0.018, 0.058,
+                             (sx * (W / 2 - 0.05), sy * (D / 2 - 0.07), 0.029), steel))
 
-    # Doors. Build at origin, then move the mesh so the object origin sits on
-    # the hinge, then place the object. Rotating Z now swings correctly.
+    # --- lit header panel --------------------------------------------------
+    objs.append(beveled("Fridge_Header_Housing", (W, D * 0.55, 0.165),
+                        (0, -D * 0.2, H - 0.14), dark))
+    objs.append(beveled("Fridge_Header_Panel", (W - 0.07, 0.012, 0.105),
+                        (0, -D / 2 + 0.012, H - 0.14), header, width=0.003))
+
+    # --- shelves: glass, front trim, LED beneath each -----------------------
+    for i, z in enumerate((0.40, 0.76, 1.12, 1.48), start=1):
+        objs.append(beveled("Fridge_Shelf_%02d" % i, (W - 0.105, D - 0.145, 0.013),
+                            (0, -0.012, z), glass, width=0.003))
+        objs.append(beveled("Fridge_Shelf_Trim_%02d" % i, (W - 0.105, 0.016, 0.026),
+                            (0, -(D - 0.145) / 2 - 0.012, z + 0.004), alu, width=0.003))
+        objs.append(beveled("Fridge_LED_%02d" % i, (W - 0.16, 0.020, 0.010),
+                            (0, -(D - 0.20) / 2, z - 0.016), led, width=0.002))
+    objs.append(beveled("Fridge_LED_Top", (W - 0.16, 0.020, 0.010),
+                        (0, -(D - 0.20) / 2, H - 0.26), led, width=0.002))
+
+    # --- doors -------------------------------------------------------------
+    # Built at the origin, mesh shifted so the object origin lands on the
+    # hinge edge, then positioned. Rotating Z then swings the door correctly.
     for side, sign in (("L", -1), ("R", 1)):
         dw = W / 2
-        frame = box(f"Fridge_Door_{side}_Frame", (dw, 0.05, H - 0.16), (0, 0, 0), trim_mat)
-        glass = box(f"Fridge_Door_{side}_Glass", (dw - 0.07, 0.02, H - 0.30), (0, 0, 0), glass_mat)
-        glass.parent = frame
+        dh = H - 0.42
+        dz = 0.20 + dh / 2
 
-        # shift mesh so x=0 is the hinge edge
-        for v in frame.data.vertices:
-            v.co.x -= sign * dw / 2
-        for v in glass.data.vertices:
-            v.co.x -= sign * dw / 2
+        frame = beveled("Fridge_Door_%s_Frame" % side, (dw, 0.042, dh), (0, 0, 0), alu, width=0.004)
+        pane = beveled("Fridge_Door_%s_Glass" % side, (dw - 0.075, 0.016, dh - 0.09), (0, 0, 0), glass, width=0.002)
+        seal = beveled("Fridge_Door_%s_Gasket" % side, (dw - 0.012, 0.016, dh - 0.014), (0, 0.022, 0), rubber, width=0.003)
 
-        frame.location = (sign * W / 2, -D / 2, (H - 0.16) / 2 + 0.12)
-        objs.extend([frame, glass])
+        handle_x = sign * (dw - 0.055)
+        handle = tube("Fridge_Door_%s_Handle" % side, 0.013, dh * 0.56, (handle_x, -0.045, 0), alu)
+        grip_a = tube("Fridge_Door_%s_HandleMount_A" % side, 0.009, 0.045,
+                      (handle_x, -0.024, dh * 0.26), alu, axis="Y")
+        grip_b = tube("Fridge_Door_%s_HandleMount_B" % side, 0.009, 0.045,
+                      (handle_x, -0.024, -dh * 0.26), alu, axis="Y")
+        hinge_a = tube("Fridge_Door_%s_Hinge_1" % side, 0.013, 0.052,
+                       (-sign * (dw / 2 - 0.004), 0.0, dh * 0.40), steel)
+        hinge_b = tube("Fridge_Door_%s_Hinge_2" % side, 0.013, 0.052,
+                       (-sign * (dw / 2 - 0.004), 0.0, -dh * 0.40), steel)
+
+        parts = [pane, seal, handle, grip_a, grip_b, hinge_a, hinge_b]
+
+        # Shift every mesh so x = 0 becomes the hinge edge.
+        for ob in [frame] + parts:
+            for v in ob.data.vertices:
+                v.co.x -= sign * dw / 2
+
+        for part in parts:
+            part.parent = frame
+
+        frame.location = (sign * W / 2, -D / 2 + 0.012, dz)
+        objs.append(frame)
+        objs.extend(parts)
 
     return objs
-
-
-# --------------------------------------------------------------------------
-# flavour props
-# --------------------------------------------------------------------------
 
 def build_props():
     objs = []
@@ -532,7 +636,7 @@ def main():
             o.rotation_euler = (0, 0, math.radians(115))
         elif o.name == "Fridge_Door_R_Frame":
             o.rotation_euler = (0, 0, math.radians(-115))
-    preview("fridge", 0.95, 2.6)
+    preview("fridge", 1.00, 4.1)
     stage("vending", build_vending, 0.95, 3.4)
     stage("crate", build_crate, 0.05, 0.55)
     stage("props", build_props, 0.03, 0.55)
