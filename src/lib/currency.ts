@@ -19,7 +19,12 @@ export const formatPkr = (price: number): string => {
 };
 
 /**
- * Convert and format USD to PKR
+ * Convert a USD figure to PKR and format it.
+ *
+ * ONLY for values that are genuinely in USD. Product prices coming from
+ * /api/products are ALREADY IN PKR - the catalogue holds 199, not 3.99 -
+ * so they must go through formatPkr, not this. Running them through here
+ * multiplies by 278 and prints a 199 PKR can as Rs 55,322.
  */
 export const formatUsdToPkr = (usdPrice: number): string => {
     return formatPkr(usdToPkr(usdPrice));

@@ -11,6 +11,7 @@
  * Copy still reads from the DB settings, so /admin/settings keeps working.
  */
 
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { motion } from "framer-motion";
@@ -21,17 +22,10 @@ import { Reveal } from "@/components/ui/Reveal";
 import { Section } from "@/components/ui/Section";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { FLAVOURS } from "@/lib/flavours";
-import { formatUsdToPkr } from "@/lib/currency";
+import { formatPkr } from "@/lib/currency";
 import { useSettings } from "@/context/SettingsContext";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
-
-/** Prices mirror prisma/seed.ts. */
-const PRICES: Record<string, number> = {
-  "pure-vanilla": 3.99,
-  "peach-surge": 4.49,
-  "minty-motion": 4.49,
-  "berry-blast": 3.99,
-};
+import type { CatalogProduct } from "@/lib/types";
 
 const TAGLINES: Record<string, string> = {
   "pure-vanilla": "Smooth and creamy, built for the long shift.",
@@ -50,6 +44,34 @@ const PILLARS = [
 export default function Home() {
   const { getSetting } = useSettings();
   const reduced = useReducedMotion();
+  const [products, setProducts] = useState<CatalogProduct[]>([]);
+
+  // Real catalogue prices rather than figures copied from the seed. The seed
+  // still says 3.99 while the live catalogue holds 199 PKR, so anything
+  // hardcoded here would be wrong the moment the admin changes a price.
+  useEffect(() => {
+    let cancelled = false;
+    fetch("/api/products", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : []))
+      .then((d) => {
+        if (!cancelled) setProducts(Array.isArray(d) ? d : []);
+      })
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const priceFor = (slug: string) => {
+    const match =
+      products.find((p) => p.slug === slug) ??
+      products.find(
+        (p) =>
+          p.name.toUpperCase() ===
+          (FLAVOURS.find((f) => f.slug === slug)?.name ?? "").toUpperCase(),
+      );
+    return match ? formatPkr(match.price) : undefined;
+  };
 
   return (
     <div className="relative">
@@ -150,7 +172,7 @@ export default function Home() {
                 slug={flavour.slug}
                 color={flavour.color}
                 tagline={TAGLINES[flavour.slug]}
-                price={formatUsdToPkr(PRICES[flavour.slug] ?? 3.99)}
+                price={priceFor(flavour.slug)}
               />
             </Reveal>
           ))}
