@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getServerSession } from "next-auth/next";
 import { prisma } from "@/lib/prisma";
+import { authOptions } from "@/lib/auth";
 
 export async function PUT(
     request: Request,
@@ -8,7 +9,7 @@ export async function PUT(
 ) {
     const { id } = await params;
     try {
-        const session = await getServerSession();
+        const session = await getServerSession(authOptions);
         if ((session?.user as any)?.role !== "ADMIN") {
             return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
         }

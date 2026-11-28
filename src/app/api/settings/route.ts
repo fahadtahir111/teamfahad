@@ -2,10 +2,7 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { logActivity } from "@/lib/logger";
 import { getServerSession } from "next-auth/next";
-// Import your auth options if they are in a separate file, or use the route one if it's exported
-// Since we have it in [...nextauth]/route.ts but it's not exported as authOptions there, 
-// I'll just check the database for the user role as a safety measure if needed, 
-// but usually middleware handles the route protection.
+import { authOptions } from "@/lib/auth";
 
 export async function GET() {
     try {
@@ -18,6 +15,11 @@ export async function GET() {
 
 export async function PUT(request: Request) {
     try {
+        const session = await getServerSession(authOptions);
+        if (!session || (session.user as any)?.role !== "ADMIN") {
+            return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+        }
+
         const body = await request.json();
         const { settings } = body; // Array of { key, value }
 

@@ -1,17 +1,14 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
-import { motion, useMotionValue, useSpring, useTransform, AnimatePresence } from "framer-motion";
-import { Send } from "lucide-react";
+import React, { useState } from "react";
+import { motion, useMotionValue, useSpring, useTransform } from "framer-motion";
+import { Send, Mail, Phone, MapPin } from "lucide-react";
+import { useSettings } from "@/context/SettingsContext";
 
 export default function ContactPage() {
-    const [isLoading, setIsLoading] = useState(true);
-    const [formState, setFormState] = useState("idle");
-
-    useEffect(() => {
-        const timer = setTimeout(() => setIsLoading(false), 1000);
-        return () => clearTimeout(timer);
-    }, []);
+    const [formState, setFormState] = useState<"idle" | "submitting" | "success" | "error">("idle");
+    const [form, setForm] = useState({ name: "", email: "", message: "" });
+    const { getSetting } = useSettings();
 
     // Mouse move effect for the form container
     const x = useMotionValue(0);
@@ -35,47 +32,33 @@ export default function ContactPage() {
         y.set(0);
     };
 
-    const handleSubmit = (e: React.FormEvent) => {
+    const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         setFormState("submitting");
-        setTimeout(() => setFormState("success"), 2000);
+        try {
+            const res = await fetch("/api/contact", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(form),
+            });
+            if (!res.ok) throw new Error("Failed");
+            setFormState("success");
+            setForm({ name: "", email: "", message: "" });
+        } catch {
+            setFormState("error");
+        }
     };
 
     return (
         <div className="min-h-screen bg-background pt-24 md:pt-32 pb-12 md:pb-20 px-4 md:px-6 flex items-center justify-center overflow-hidden">
-            <AnimatePresence>
-                {isLoading && (
-                    <motion.div
-                        initial={{ opacity: 1 }}
-                        exit={{ opacity: 0 }}
-                        transition={{ duration: 0.5 }}
-                        className="fixed inset-0 z-[100] bg-background flex items-center justify-center"
-                    >
-                        <div className="flex flex-col items-center gap-6">
-                            <motion.div
-                                animate={{ rotate: 360 }}
-                                transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
-                                className="w-16 h-16 border-4 border-energy/30 border-t-energy rounded-full"
-                            />
-                            <motion.p
-                                initial={{ opacity: 0, y: 10 }}
-                                animate={{ opacity: 1, y: 0 }}
-                                className="text-white/60 font-bold text-lg"
-                            >
-                                Loading Contact...
-                            </motion.p>
-                        </div>
-                    </motion.div>
-                )}
-            </AnimatePresence>
             {/* Background Glows */}
             <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-energy/10 rounded-full blur-[120px]" />
             <div className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-mint/10 rounded-full blur-[120px]" />
 
             <motion.div
                 initial={{ opacity: 0, scale: 0.95 }}
-                animate={{ opacity: isLoading ? 0 : 1, scale: isLoading ? 0.95 : 1 }}
-                transition={{ duration: 0.8 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{ duration: 0.6 }}
                 onMouseMove={handleMouseMove}
                 onMouseLeave={handleMouseLeave}
                 style={{ rotateX, rotateY, transformStyle: "preserve-3d" }}
@@ -88,6 +71,23 @@ export default function ContactPage() {
                     <p className="text-white/60 font-medium text-sm md:text-base">
                         Have questions about our energy drinks? We&apos;re here to help you power up your day.
                     </p>
+                    <div className="mt-6 flex flex-wrap justify-center gap-4 md:gap-6 text-xs md:text-sm font-bold text-white/60">
+                        {getSetting("CONTACT_EMAIL") && (
+                            <a href={`mailto:${getSetting("CONTACT_EMAIL")}`} className="flex items-center gap-2 hover:text-energy transition-colors">
+                                <Mail className="w-4 h-4 text-energy" /> {getSetting("CONTACT_EMAIL")}
+                            </a>
+                        )}
+                        {getSetting("CONTACT_PHONE") && (
+                            <a href={`tel:${getSetting("CONTACT_PHONE")}`} className="flex items-center gap-2 hover:text-energy transition-colors">
+                                <Phone className="w-4 h-4 text-energy" /> {getSetting("CONTACT_PHONE")}
+                            </a>
+                        )}
+                        {getSetting("LOCATION") && (
+                            <span className="flex items-center gap-2">
+                                <MapPin className="w-4 h-4 text-energy" /> {getSetting("LOCATION")}
+                            </span>
+                        )}
+                    </div>
                 </header>
 
                 <form onSubmit={handleSubmit} className="space-y-6">
@@ -97,6 +97,8 @@ export default function ContactPage() {
                             <input
                                 type="text"
                                 required
+                                value={form.name}
+                                onChange={(e) => setForm(f => ({ ...f, name: e.target.value }))}
                                 className="w-full bg-white/5 border border-white/10 rounded-xl md:rounded-2xl px-4 md:px-6 py-3 md:py-4 outline-none focus:border-energy/50 transition-colors text-white font-medium placeholder-white/30"
                                 placeholder="John Doe"
                             />
@@ -106,6 +108,8 @@ export default function ContactPage() {
                             <input
                                 type="email"
                                 required
+                                value={form.email}
+                                onChange={(e) => setForm(f => ({ ...f, email: e.target.value }))}
                                 className="w-full bg-white/5 border border-white/10 rounded-xl md:rounded-2xl px-4 md:px-6 py-3 md:py-4 outline-none focus:border-energy/50 transition-colors text-white font-medium placeholder-white/30"
                                 placeholder="john@example.com"
                             />
@@ -117,6 +121,8 @@ export default function ContactPage() {
                         <textarea
                             rows={4}
                             required
+                            value={form.message}
+                            onChange={(e) => setForm(f => ({ ...f, message: e.target.value }))}
                             className="w-full bg-white/5 border border-white/10 rounded-xl md:rounded-2xl px-4 md:px-6 py-3 md:py-4 outline-none focus:border-energy/50 transition-colors text-white font-medium resize-none placeholder-white/30"
                             placeholder="What's on your mind?"
                         />
@@ -125,13 +131,13 @@ export default function ContactPage() {
                     <motion.button
                         whileHover={{ scale: 1.02 }}
                         whileTap={{ scale: 0.98 }}
-                        className={`w-full py-4 md:py-5 rounded-xl md:rounded-2xl font-black text-base md:text-xl flex items-center justify-center gap-3 transition-all ${formState === "success" ? "bg-green-500" : "bg-energy"
+                        className={`w-full py-4 md:py-5 rounded-xl md:rounded-2xl font-black text-base md:text-xl flex items-center justify-center gap-3 transition-all ${formState === "success" ? "bg-green-500" : formState === "error" ? "bg-red-500" : "bg-energy"
                             } text-white shadow-xl shadow-energy/20`}
                         disabled={formState === "submitting"}
                     >
-                        {formState === "idle" && (
+                        {(formState === "idle" || formState === "error") && (
                             <>
-                                SEND TRANSMISSION
+                                {formState === "error" ? "TRY AGAIN" : "SEND MESSAGE"}
                                 <Send className="w-6 h-6" />
                             </>
                         )}
@@ -144,6 +150,9 @@ export default function ContactPage() {
                         )}
                         {formState === "success" && "MESSAGE RECEIVED"}
                     </motion.button>
+                    {formState === "error" && (
+                        <p className="text-center text-red-400 text-sm font-bold">Something went wrong. Please try again.</p>
+                    )}
                 </form>
             </motion.div>
         </div>

@@ -5,7 +5,6 @@ import { PageTransition } from "@/components/PageTransition";
 import { SmoothScroll } from "@/components/SmoothScroll";
 import { ClientProviders } from "@/components/providers/ClientProviders";
 import { LayoutWrapper } from "@/components/layout/LayoutWrapper";
-import { SocialProof } from "@/components/SocialProof";
 
 // Premium System Font Stacks
 const systemSans = "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif";
@@ -35,7 +34,6 @@ export default function RootLayout({
               <PageTransition>{children}</PageTransition>
             </SmoothScroll>
           </LayoutWrapper>
-          <SocialProof />
         </ClientProviders>
       </body>
     </html>

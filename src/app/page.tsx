@@ -4,38 +4,16 @@ import { Hero } from "@/components/Hero";
 import { FeaturesShowcase } from "@/components/FeaturesShowcase";
 import { CanMorph } from "@/components/CanMorph";
 import { EnergyGrid } from "@/components/EnergyGrid";
-import { Preloader } from "@/components/Preloader";
 import { Zap } from "lucide-react";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
-import { useEffect, useState, useMemo } from "react";
+import { useMemo } from "react";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
+import { useSettings } from "@/context/SettingsContext";
 
 export default function Home() {
-  const [isLoading, setIsLoading] = useState(true);
-  const [settings, setSettings] = useState<any[]>([]);
+  const { settings, isLoading, getSetting } = useSettings();
   const reducedMotion = useReducedMotion();
-
-  useEffect(() => {
-    const fetchData = async () => {
-      try {
-        const [settingsRes] = await Promise.all([
-          fetch("/api/settings")
-        ]);
-        const settingsData = await settingsRes.json();
-        setSettings(Array.isArray(settingsData) ? settingsData : []);
-      } catch (error) {
-        console.error("Failed to fetch data");
-      } finally {
-        setIsLoading(false);
-      }
-    };
-
-    fetchData();
-  }, [reducedMotion]);
-
-  const getSetting = (key: string, fallback: string) =>
-    settings?.find(s => s.key === key)?.value || fallback;
 
   // Optimize particle animation
   const particleAnimation = useMemo(() => {
@@ -50,7 +28,6 @@ export default function Home() {
 
   return (
     <div className="flex flex-col bg-background">
-      <Preloader />
       <AnimatePresence>
         {isLoading && (
           <motion.div

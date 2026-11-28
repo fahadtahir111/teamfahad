@@ -1,12 +1,13 @@
 "use client";
 
-import React, { useRef, useState, useEffect } from "react";
+import React, { useRef } from "react";
 import { motion, useScroll, useTransform, AnimatePresence } from "framer-motion";
 import Image from "next/image";
 import { ArrowRight, Star, Shield, Zap, Globe, Atom, Droplets, Wind, Scan } from "lucide-react";
 import Link from "next/link";
 import { Magnetic } from "@/components/Magnetic";
 import { cn } from "@/lib/utils";
+import { useSettings } from "@/context/SettingsContext";
 
 const milestones = [
     { year: "2020", title: "THE BEGINNING", desc: "Founded with a mission to create premium energy drinks with natural ingredients.", icon: <Zap /> },
@@ -15,28 +16,9 @@ const milestones = [
 ];
 
 export default function AboutPage() {
-    const [isLoading, setIsLoading] = useState(true);
-    const [settings, setSettings] = useState<any[]>([]);
+    const { isLoading, getSetting } = useSettings();
     const containerRef = useRef(null);
     const horizontalRef = useRef(null);
-
-    useEffect(() => {
-        const fetchData = async () => {
-            try {
-                const res = await fetch("/api/settings");
-                const data = await res.json();
-                setSettings(Array.isArray(data) ? data : []);
-            } catch (error) {
-                console.error("Failed to fetch settings");
-            } finally {
-                setIsLoading(false);
-            }
-        };
-        fetchData();
-    }, []);
-
-    const getSetting = (key: string, fallback: string) =>
-        settings?.find(s => s.key === key)?.value || fallback;
 
     const { scrollYProgress } = useScroll({
         target: containerRef,

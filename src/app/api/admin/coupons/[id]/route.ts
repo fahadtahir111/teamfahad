@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getServerSession } from "next-auth/next";
 import { prisma } from "@/lib/prisma";
+import { authOptions } from "@/lib/auth";
 
 export async function PUT(
     request: NextRequest,
@@ -8,16 +9,8 @@ export async function PUT(
 ) {
     try {
         const { id } = await params;
-        // Try to get session, but don't fail if it's not available
-        let session;
-        try {
-            session = await getServerSession();
-        } catch (sessionError) {
-            console.error("Session error:", sessionError);
-        }
-
-        // If session check passed but user is not admin, return error
-        if (session && (session.user as any)?.role !== "ADMIN") {
+        const session = await getServerSession(authOptions);
+        if (!session || (session.user as any)?.role !== "ADMIN") {
             return NextResponse.json({ error: "Unauthorized" }, { status: 403 });
         }
 
@@ -79,16 +72,8 @@ export async function DELETE(
 ) {
     try {
         const { id } = await params;
-        // Try to get session, but don't fail if it's not available
-        let session;
-        try {
-            session = await getServerSession();
-        } catch (sessionError) {
-            console.error("Session error:", sessionError);
-        }
-
-        // If session check passed but user is not admin, return error
-        if (session && (session.user as any)?.role !== "ADMIN") {
+        const session = await getServerSession(authOptions);
+        if (!session || (session.user as any)?.role !== "ADMIN") {
             return NextResponse.json({ error: "Unauthorized" }, { status: 403 });
         }
 

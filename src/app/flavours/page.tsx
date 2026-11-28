@@ -8,6 +8,7 @@ import Link from "next/link";
 import { cn } from "@/lib/utils";
 import { Magnetic } from "@/components/Magnetic";
 import { useCart } from "@/context/CartContext";
+import { useSettings } from "@/context/SettingsContext";
 import { usdToPkr } from "@/lib/currency";
 
 interface Flavor {
@@ -103,7 +104,7 @@ export default function FlavoursPage() {
     const [selectedFlavor, setSelectedFlavor] = useState<Flavor>(flavors[0]);
     const [addedToCart, setAddedToCart] = useState(false);
     const [isLoading, setIsLoading] = useState(true);
-    const [settings, setSettings] = useState<any[]>([]);
+    const { getSetting } = useSettings();
     const [products, setProducts] = useState<any[]>([]);
     const [imagesLoaded, setImagesLoaded] = useState<Set<string>>(new Set());
     const containerRef = useRef<HTMLDivElement>(null);
@@ -126,32 +127,21 @@ export default function FlavoursPage() {
         });
     };
 
-    // Check if initial images are loaded and fetch settings
+    // Fetch products once
     useEffect(() => {
-        const fetchSettingsAndProducts = async () => {
-            try {
-                const [settingsRes, productsRes] = await Promise.all([
-                    fetch("/api/settings"),
-                    fetch("/api/products")
-                ]);
-                const settingsData = await settingsRes.json();
-                const productsData = await productsRes.json();
+        fetch("/api/products")
+            .then(res => res.json())
+            .then(data => setProducts(Array.isArray(data) ? data : []))
+            .catch(() => console.error("Failed to fetch products"));
+    }, []);
 
-                setSettings(Array.isArray(settingsData) ? settingsData : []);
-                setProducts(Array.isArray(productsData) ? productsData : []);
-            } catch (error) {
-                console.error("Failed to fetch page data");
-            }
-        };
-        fetchSettingsAndProducts();
-
+    // Hide loader once all flavor images are loaded
+    useEffect(() => {
         if (imagesLoaded.size >= flavors.length) {
-            setTimeout(() => setIsLoading(false), 300);
+            const timer = setTimeout(() => setIsLoading(false), 300);
+            return () => clearTimeout(timer);
         }
     }, [imagesLoaded]);
-
-    const getSetting = (key: string, fallback: string) =>
-        settings?.find(s => s.key === key)?.value || fallback;
 
     // Fallback timeout to ensure page loads even if images fail
     useEffect(() => {

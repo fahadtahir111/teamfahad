@@ -1,21 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getServerSession } from "next-auth/next";
 import { prisma } from "@/lib/prisma";
+import { authOptions } from "@/lib/auth";
 
 export async function GET() {
     try {
-        // Try to get session, but don't fail if it's not available
-        let session;
-        try {
-            session = await getServerSession();
-        } catch (sessionError) {
-            console.error("Session error:", sessionError);
-            // Continue without session check - middleware handles auth
-        }
-
-        // If session check passed but user is not admin, return empty array (middleware handles blocking)
-        if (session && (session.user as any)?.role !== "ADMIN") {
-            return NextResponse.json([]);
+        const session = await getServerSession(authOptions);
+        if (!session || (session.user as any)?.role !== "ADMIN") {
+            return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
         }
 
         const settings = await prisma.setting.findMany({
@@ -33,7 +25,7 @@ export async function GET() {
 
 export async function POST(request: NextRequest) {
     try {
-        const session = await getServerSession();
+        const session = await getServerSession(authOptions);
         if (!session || (session.user as any)?.role !== "ADMIN") {
             return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
         }

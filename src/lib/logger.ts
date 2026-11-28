@@ -1,6 +1,6 @@
 import { prisma } from "./prisma";
 
-export type ActivityType = "ORDER_PLACED" | "LOGIN" | "SETTINGS_UPDATE" | "PRODUCT_ADD" | "PRODUCT_UPDATE" | "INVENTORY_LOW";
+export type ActivityType = "ORDER_PLACED" | "LOGIN" | "SETTINGS_UPDATE" | "PRODUCT_ADD" | "PRODUCT_UPDATE" | "INVENTORY_LOW" | "CONTACT_MESSAGE";
 
 export async function logActivity(type: ActivityType, message: string, metadata?: any, userId?: string) {
     try {

@@ -19,14 +19,14 @@ export const Footer = ({ settings = [] }: { settings?: any[] }) => {
                         </span>
                     </div>
                     <p className="text-white/40 font-medium text-sm leading-relaxed">
-                        Premium energy drinks engineered for maximum performance. Experience explosive flavors with natural ingredients.
+                        {getSetting("FOOTER_DESCRIPTION") || "Premium energy drinks engineered for maximum performance. Experience explosive flavors with natural ingredients."}
                     </p>
                     <div className="flex flex-col gap-2">
                         <p className="text-white/50 font-bold text-xs uppercase tracking-wider">
-                            CEO: <span className="text-energy">Muhammad Fahad</span>
+                            CEO: <span className="text-energy">{getSetting("FOOTER_CEO") || "Muhammad Fahad"}</span>
                         </p>
                         <p className="text-white/40 font-medium text-xs">
-                            Made in <span className="text-energy font-bold">Pakistan</span>
+                            Made in <span className="text-energy font-bold">{getSetting("FOOTER_COUNTRY") || "Pakistan"}</span>
                         </p>
                     </div>
                     <div className="flex gap-4">
@@ -51,30 +51,35 @@ export const Footer = ({ settings = [] }: { settings?: any[] }) => {
                 <div className="flex flex-col gap-6">
                     <h4 className="text-sm font-black uppercase tracking-widest text-white/60">Product</h4>
                     <div className="flex flex-col gap-3">
-                        <Link href="#" className="text-sm font-medium text-white/40 hover:text-white transition-colors">The Original</Link>
-                        <Link href="#" className="text-sm font-medium text-white/40 hover:text-white transition-colors">Flavour Universe</Link>
-                        <Link href="#" className="text-sm font-medium text-white/40 hover:text-white transition-colors">Tech Specs</Link>
-                        <Link href="#" className="text-sm font-medium text-white/40 hover:text-white transition-colors">Bundles</Link>
+                        <Link href="/shop" className="text-sm font-medium text-white/40 hover:text-white transition-colors">Shop</Link>
+                        <Link href="/flavours" className="text-sm font-medium text-white/40 hover:text-white transition-colors">Flavours</Link>
+                        <Link href="/cart" className="text-sm font-medium text-white/40 hover:text-white transition-colors">Cart</Link>
+                        <Link href="/account/orders" className="text-sm font-medium text-white/40 hover:text-white transition-colors">My Orders</Link>
                     </div>
                 </div>
 
                 <div className="flex flex-col gap-6">
                     <h4 className="text-sm font-black uppercase tracking-widest text-white/60">Company</h4>
                     <div className="flex flex-col gap-3">
-                        <Link href="#" className="text-sm font-medium text-white/40 hover:text-white transition-colors">Philosophy</Link>
-                        <Link href="#" className="text-sm font-medium text-white/40 hover:text-white transition-colors">Mission</Link>
-                        <Link href="#" className="text-sm font-medium text-white/40 hover:text-white transition-colors">Careers</Link>
-                        <Link href="#" className="text-sm font-medium text-white/40 hover:text-white transition-colors">Contact</Link>
+                        <Link href="/about" className="text-sm font-medium text-white/40 hover:text-white transition-colors">About</Link>
+                        <Link href="/contact" className="text-sm font-medium text-white/40 hover:text-white transition-colors">Contact</Link>
+                        <Link href="/login" className="text-sm font-medium text-white/40 hover:text-white transition-colors">Login</Link>
+                        <Link href="/signup" className="text-sm font-medium text-white/40 hover:text-white transition-colors">Sign Up</Link>
                     </div>
                 </div>
 
                 <div className="flex flex-col gap-6 text-right items-end justify-end">
                     <div className="bg-energy/10 p-6 rounded-[32px] border border-energy/20">
                         <Zap className="text-energy w-8 h-8 mb-2 ml-auto" />
-                        <p className="text-xs font-black uppercase tracking-widest text-energy">Subscribe for drops</p>
-                        <div className="mt-4 flex gap-2">
-                            <input type="email" placeholder="NEURAL LINK EMAIL" className="bg-transparent border-b border-energy/40 text-[10px] py-1 font-black focus:outline-none focus:border-energy w-32" />
-                            <button className="text-energy text-xs font-black">GO</button>
+                        <p className="text-xs font-black uppercase tracking-widest text-energy">Get in touch</p>
+                        <div className="mt-4 flex flex-col gap-1 items-end">
+                            {getSetting("CONTACT_EMAIL") && (
+                                <a href={`mailto:${getSetting("CONTACT_EMAIL")}`} className="text-xs font-bold text-white/60 hover:text-energy transition-colors">{getSetting("CONTACT_EMAIL")}</a>
+                            )}
+                            {getSetting("CONTACT_PHONE") && (
+                                <a href={`tel:${getSetting("CONTACT_PHONE")}`} className="text-xs font-bold text-white/60 hover:text-energy transition-colors">{getSetting("CONTACT_PHONE")}</a>
+                            )}
+                            <Link href="/contact" className="text-xs font-black text-energy mt-1">CONTACT US →</Link>
                         </div>
                     </div>
                 </div>
@@ -82,9 +87,11 @@ export const Footer = ({ settings = [] }: { settings?: any[] }) => {
 
             <div className="max-w-7xl mx-auto mt-20 pt-8 border-t border-white/5 flex flex-col md:flex-row justify-between items-center gap-6">
                 <div className="flex flex-col gap-2">
-                    <p className="text-[10px] font-black uppercase tracking-widest text-white/20 italic">© 2026 {getSetting("BRAND_NAME") || "BUBBLOE"}. ALL RIGHTS RESERVED.</p>
+                    <p className="text-[10px] font-black uppercase tracking-widest text-white/20 italic">
+                        {getSetting("FOOTER_TEXT") || `© ${new Date().getFullYear()} ${getSetting("BRAND_NAME") || "BUBBLOE"}. ALL RIGHTS RESERVED.`}
+                    </p>
                     <p className="text-[10px] font-medium text-white/30">
-                        Made in <span className="text-energy font-bold">Pakistan</span> | CEO: <span className="text-energy font-bold">Muhammad Fahad</span>
+                        Made in <span className="text-energy font-bold">{getSetting("FOOTER_COUNTRY") || "Pakistan"}</span> | CEO: <span className="text-energy font-bold">{getSetting("FOOTER_CEO") || "Muhammad Fahad"}</span>
                     </p>
                 </div>
                 <div className="flex gap-8">

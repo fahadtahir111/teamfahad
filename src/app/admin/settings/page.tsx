@@ -1,8 +1,8 @@
 "use client";
 
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect } from "react";
 import { motion } from "framer-motion";
-import { Save, RefreshCw, Layout, Info, Phone, Image as ImageIcon, Upload, Globe, Shield, Instagram, Twitter, MessageCircle, Radio } from "lucide-react";
+import { Save, RefreshCw, Layout, Info, Phone, Image as ImageIcon, Upload, Globe, Shield, Instagram, Twitter, MessageCircle } from "lucide-react";
 
 export default function SettingsPage() {
     const [settings, setSettings] = useState<any[]>([]);
@@ -10,25 +10,10 @@ export default function SettingsPage() {
     const [saving, setSaving] = useState(false);
     const [activeTab, setActiveTab] = useState("hero");
     const [lastUpdate, setLastUpdate] = useState<Date>(new Date());
-    const [isLive, setIsLive] = useState(true);
-    const intervalRef = useRef<NodeJS.Timeout | null>(null);
 
     useEffect(() => {
         fetchSettings();
-        
-        // Set up real-time polling every 5 seconds
-        if (isLive) {
-            intervalRef.current = setInterval(() => {
-                fetchSettings();
-            }, 5000);
-        }
-
-        return () => {
-            if (intervalRef.current) {
-                clearInterval(intervalRef.current);
-            }
-        };
-    }, [isLive]);
+    }, []);
 
     const fetchSettings = async () => {
         try {
@@ -81,6 +66,8 @@ export default function SettingsPage() {
     const tabs = [
         { id: "hero", name: "Hero Section", icon: Layout },
         { id: "about", name: "About Content", icon: Info },
+        { id: "flavours", name: "Flavours Page", icon: Layout },
+        { id: "footer", name: "Footer", icon: Layout },
         { id: "contact", name: "Contact Info", icon: Phone },
         { id: "social", name: "Social Links", icon: Globe },
         { id: "branding", name: "Branding", icon: RefreshCw },
@@ -96,12 +83,6 @@ export default function SettingsPage() {
                 <div>
                     <div className="flex items-center gap-3">
                         <h1 className="text-4xl font-black tracking-tighter">SITE SETTINGS</h1>
-                        {isLive && (
-                            <div className="flex items-center gap-2 px-3 py-1 bg-green-500/10 border border-green-500/20 rounded-full">
-                                <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse" />
-                                <span className="text-xs font-black text-green-400 uppercase tracking-widest">LIVE</span>
-                            </div>
-                        )}
                     </div>
                     <div className="flex items-center gap-4 mt-1">
                         <p className="text-white/40 uppercase tracking-widest text-xs font-bold">Manage dynamic content and configurations</p>
@@ -112,18 +93,11 @@ export default function SettingsPage() {
                 </div>
                 <div className="flex items-center gap-4">
                     <button
-                        onClick={() => {
-                            setIsLive(!isLive);
-                            fetchSettings();
-                        }}
-                        className={`px-4 py-2 rounded-xl font-bold flex items-center gap-2 transition-all ${
-                            isLive 
-                                ? "bg-green-500/10 text-green-400 border border-green-500/20 hover:bg-green-500/20" 
-                                : "bg-white/5 text-white/40 border border-white/10 hover:bg-white/10"
-                        }`}
+                        onClick={fetchSettings}
+                        className="px-4 py-2 rounded-xl font-bold flex items-center gap-2 transition-all bg-white/5 text-white/40 border border-white/10 hover:bg-white/10"
                     >
-                        {isLive ? <Radio size={16} /> : <RefreshCw size={16} />}
-                        {isLive ? "Live" : "Manual"}
+                        <RefreshCw size={16} />
+                        Refresh
                     </button>
                     <button
                         onClick={saveSettings}
@@ -202,15 +176,75 @@ export default function SettingsPage() {
                     <>
                         <SettingField
                             label="Contact Email"
-                            description="Primary support and contact email"
+                            description="Primary support and contact email (shown on contact page and footer)"
                             value={getSettingValue("CONTACT_EMAIL", "support@bubbloe.com")}
                             onChange={(val: string) => handleUpdate("CONTACT_EMAIL", val)}
                         />
                         <SettingField
+                            label="Contact Phone"
+                            description="Support phone number (shown on contact page and footer)"
+                            value={getSettingValue("CONTACT_PHONE", "")}
+                            onChange={(val: string) => handleUpdate("CONTACT_PHONE", val)}
+                        />
+                        <SettingField
                             label="Location"
                             description="Physical office or store location"
-                            value={getSettingValue("LOCATION", "ENERGY DISTRICT, NY 10001")}
+                            value={getSettingValue("LOCATION", "Karachi, Pakistan")}
                             onChange={(val: string) => handleUpdate("LOCATION", val)}
+                        />
+                    </>
+                )}
+
+                {activeTab === "flavours" && (
+                    <>
+                        <SettingField
+                            label="Flavours Page Title"
+                            description="Main heading on the flavours page"
+                            value={getSettingValue("FLAVOURS_TITLE", "FLAVOUR UNIVERSE")}
+                            onChange={(val: string) => handleUpdate("FLAVOURS_TITLE", val)}
+                        />
+                        <SettingField
+                            label="Flavours Page Subtitle"
+                            description="Smaller text below the flavours page title"
+                            value={getSettingValue("FLAVOURS_SUBTITLE", "Explore our explosive range of flavours")}
+                            onChange={(val: string) => handleUpdate("FLAVOURS_SUBTITLE", val)}
+                        />
+                        <SettingField
+                            label="Flavours Page Description"
+                            description="Description paragraph on the flavours page"
+                            value={getSettingValue("FLAVOURS_DESC", "")}
+                            onChange={(val: string) => handleUpdate("FLAVOURS_DESC", val)}
+                            textarea
+                        />
+                    </>
+                )}
+
+                {activeTab === "footer" && (
+                    <>
+                        <SettingField
+                            label="Footer Description"
+                            description="Short brand description shown in the footer"
+                            value={getSettingValue("FOOTER_DESCRIPTION", "Premium energy drinks engineered for maximum performance.")}
+                            onChange={(val: string) => handleUpdate("FOOTER_DESCRIPTION", val)}
+                            textarea
+                        />
+                        <SettingField
+                            label="Copyright Text"
+                            description="Copyright line at the bottom of the footer (leave empty for automatic year + brand name)"
+                            value={getSettingValue("FOOTER_TEXT", "")}
+                            onChange={(val: string) => handleUpdate("FOOTER_TEXT", val)}
+                        />
+                        <SettingField
+                            label="CEO Name"
+                            description="CEO name shown in the footer"
+                            value={getSettingValue("FOOTER_CEO", "Muhammad Fahad")}
+                            onChange={(val: string) => handleUpdate("FOOTER_CEO", val)}
+                        />
+                        <SettingField
+                            label="Country"
+                            description="'Made in' country shown in the footer"
+                            value={getSettingValue("FOOTER_COUNTRY", "Pakistan")}
+                            onChange={(val: string) => handleUpdate("FOOTER_COUNTRY", val)}
                         />
                     </>
                 )}
