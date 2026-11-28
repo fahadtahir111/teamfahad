@@ -69,7 +69,9 @@ three:                ^0.182.0
 reactCompiler:        true        <- on since the initial commit
 ```
 
-**R3F 9.4.2 ran with Next 16.1.1 + React 19.2.3 + `reactCompiler: true` in this repository.** The combination is proven, not speculative. (This retires the earlier concern recorded as risk 11.)
+**Correction (2026-11-28, after testing).** An earlier revision of this section claimed the combination was "proven, not speculative". That was overstated. What the evidence actually shows is that these versions were *installed together and committed*, and that a commit message describes 3D product models. It does **not** show that R3F ever rendered correctly here — nobody verified a running frame, and the 3D components were deleted three months later without any visual record.
+
+Testing on 2026-11-28 found that R3F 9.8.2 mounts its `<canvas>` element but never advances past its measure step: the canvas stays at the default 300x150 while every ancestor is correctly sized at 1016x768, and no scene children mount. React Compiler interference is the leading hypothesis under test. Risk 11 is therefore **reopened**, not retired.
 
 **Recommendation: restore the stack from `HEAD` at the exact versions that worked**, rather than installing fresh and inviting a version mismatch. Keep the uncommitted removal of `mongodb@^7.0.0` and `mysql2@3.16.0` — stale drivers unused by Prisma/Postgres.
 

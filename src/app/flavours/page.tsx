@@ -4,12 +4,10 @@ import React, { useState, useRef, useEffect } from "react";
 import Image from "next/image";
 import { motion, AnimatePresence, useScroll, useTransform } from "framer-motion";
 import { Zap, Droplets, Wind, ShoppingCart, Sparkles } from "lucide-react";
-import Link from "next/link";
 import { cn } from "@/lib/utils";
 import { Magnetic } from "@/components/Magnetic";
 import { useCart } from "@/context/CartContext";
 import { useSettings } from "@/context/SettingsContext";
-import { usdToPkr } from "@/lib/currency";
 
 interface Flavor {
     id: string;
@@ -27,6 +25,15 @@ interface Flavor {
     intensity: number;
     tags: string[];
     ingredients: string[];
+}
+
+/** The fields this page actually reads off a product from /api/products. */
+interface CatalogProduct {
+    id: string;
+    name: string;
+    price: number;
+    image: string;
+    color?: string | null;
 }
 
 const flavors: Flavor[] = [
@@ -105,7 +112,7 @@ export default function FlavoursPage() {
     const [addedToCart, setAddedToCart] = useState(false);
     const [isLoading, setIsLoading] = useState(true);
     const { getSetting } = useSettings();
-    const [products, setProducts] = useState<any[]>([]);
+    const [products, setProducts] = useState<CatalogProduct[]>([]);
     const [imagesLoaded, setImagesLoaded] = useState<Set<string>>(new Set());
     const containerRef = useRef<HTMLDivElement>(null);
     const { addToCart } = useCart();
@@ -155,9 +162,6 @@ export default function FlavoursPage() {
     useEffect(() => {
         if (typeof window === 'undefined') return;
 
-        // Use HTMLImageElement to avoid conflict with Next.js Image component
-        const ImageConstructor = window.HTMLImageElement || (window as any).Image;
-
         flavors.forEach((flavor) => {
             const img = document.createElement('img');
             img.src = flavor.image;
@@ -166,8 +170,12 @@ export default function FlavoursPage() {
         });
     }, []);
 
+    // No opaque background on the root below: the Stage canvas sits at
+    // z-index -1 and an opaque page root would hide it. The same #0a0a0a now
+    // comes from <html> (globals.css), so this looks identical when WebGL is
+    // unavailable.
     return (
-        <div ref={containerRef} className="relative min-h-screen bg-background overflow-hidden">
+        <div ref={containerRef} className="relative min-h-screen overflow-hidden">
             {/* Loading Overlay */}
             <AnimatePresence>
                 {isLoading && (

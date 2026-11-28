@@ -7,6 +7,9 @@
   --brand-vanilla: #FFFDD0;
   --brand-peach: #FFDAB9;
   --brand-mint: #98FFED;
+  /* BERRY BLAST. Hex from prisma/seed.ts; added per DEC-01, which brings
+     Berry Blast in as a full fourth flavour world. */
+  --brand-berry: #D8B4FE;
   --brand-yellow: #FDFD96;
   --brand-energy: #FF4500;
 }
@@ -31,6 +34,7 @@
   --color-vanilla: var(--brand-vanilla);
   --color-peach: var(--brand-peach);
   --color-mint: var(--brand-mint);
+  --color-berry: var(--brand-berry);
   --color-yellow: var(--brand-yellow);
   --color-energy: var(--brand-energy);
 
@@ -65,8 +69,18 @@
   }
 }
 
-body {
+/* The page background lives on <html>, not <body>, so the Stage canvas can sit
+   at z-index -1: a negative-z fixed element paints above its stacking
+   context's background but below all content. If <body> kept an opaque
+   background the canvas would be hidden behind it.
+   LayoutWrapper writes --background onto documentElement for the admin theme,
+   so theme overrides still apply here. */
+html {
   background: var(--background);
+}
+
+body {
+  background: transparent;
   color: var(--foreground);
   overflow-x: hidden;
 }

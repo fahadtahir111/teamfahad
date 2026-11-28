@@ -5,6 +5,7 @@ import { PageTransition } from "@/components/PageTransition";
 import { SmoothScroll } from "@/components/SmoothScroll";
 import { ClientProviders } from "@/components/providers/ClientProviders";
 import { LayoutWrapper } from "@/components/layout/LayoutWrapper";
+import { Stage } from "@/components/r3f/Stage";
 
 // Premium System Font Stacks
 const systemSans = "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif";
@@ -28,6 +29,9 @@ export default function RootLayout({
         suppressHydrationWarning
       >
         <ClientProviders>
+          {/* The one WebGL canvas for the whole app. Renders nothing unless the
+              current route registers a scene AND the client supports WebGL. */}
+          <Stage />
           <CustomCursor />
           <LayoutWrapper>
             <SmoothScroll>
