@@ -15,20 +15,20 @@ const benefits = [
     {
         title: "Zero Sugar",
         desc: "Zero sugar formula with natural flavors for clean energy without the crash.",
-        icon: <Wind size={32} className="text-blue-400" />,
-        color: "bg-blue-400/10",
+        icon: <Wind size={32} className="text-mint" />,
+        color: "bg-mint/10",
     },
     {
         title: "B-Vitamins",
         desc: "Essential B-vitamins to support energy metabolism and mental clarity.",
-        icon: <Cpu size={32} className="text-purple-400" />,
-        color: "bg-purple-400/10",
+        icon: <Cpu size={32} className="text-berry" />,
+        color: "bg-berry/10",
     },
     {
         title: "Natural Ingredients",
         desc: "Made with natural ingredients and no artificial preservatives.",
-        icon: <Shield size={32} className="text-green-400" />,
-        color: "bg-green-400/10",
+        icon: <Shield size={32} className="text-vanilla" />,
+        color: "bg-vanilla/10",
     },
 ];
 
@@ -48,7 +48,7 @@ export const EnergyGrid = () => {
                         whileInView={{ opacity: 1, y: 0 }}
                         viewport={{ once: true }}
                         transition={{ duration: 0.8 }}
-                        className="text-3xl sm:text-4xl md:text-6xl font-black italic tracking-tighter uppercase mb-3 md:mb-4 text-white relative z-10"
+                        className="text-3xl sm:text-4xl md:text-6xl font-display tracking-tight uppercase mb-3 md:mb-4 text-foreground relative z-10"
                     >
                         PREMIUM <span className="text-energy">ENERGY</span> BENEFITS
                     </motion.h2>
@@ -57,7 +57,7 @@ export const EnergyGrid = () => {
                         whileInView={{ opacity: 1, y: 0 }}
                         viewport={{ once: true }}
                         transition={{ duration: 0.8, delay: 0.2 }}
-                        className="text-white/60 font-medium max-w-2xl mx-auto text-sm md:text-base lg:text-lg relative z-10"
+                        className="text-foreground/60 font-medium max-w-2xl mx-auto text-sm md:text-base lg:text-lg relative z-10"
                     >
                         Engineered for peak performance. Experience maximum energy boost with natural ingredients and zero sugar.
                     </motion.p>
@@ -101,8 +101,11 @@ export const EnergyGrid = () => {
                                     {benefit.icon}
                                 </motion.div>
 
-                                <h3 className="relative z-10 text-xl md:text-2xl lg:text-3xl font-black mb-3 md:mb-4 uppercase tracking-tighter leading-none italic text-white">{benefit.title}</h3>
-                                <p className="relative z-10 text-white/60 font-medium leading-relaxed text-sm md:text-base lg:text-lg flex-grow">{benefit.desc}</p>
+                                {/* Archivo Black is a wide face: tracking-tighter
+                                    at lg:text-3xl overflowed these narrow cards
+                                    and clipped "NATURAL INGREDIENTS". */}
+                                <h3 className="relative z-10 mb-3 text-lg font-display uppercase leading-[1.05] tracking-tight text-balance text-foreground md:mb-4 md:text-xl lg:text-2xl">{benefit.title}</h3>
+                                <p className="relative z-10 text-foreground/60 font-medium leading-relaxed text-sm md:text-base lg:text-lg flex-grow">{benefit.desc}</p>
 
                                 <motion.div
                                     initial={{ opacity: 0, x: -20 }}

@@ -8,6 +8,7 @@ import { cn } from "@/lib/utils";
 import { Magnetic } from "./Magnetic";
 import { useCart } from "@/context/CartContext";
 import { useSession, signOut } from "next-auth/react";
+import type { AppSetting } from "@/lib/types";
 
 const navLinks = [
     { name: "Home", href: "/" },
@@ -17,7 +18,7 @@ const navLinks = [
     { name: "Contact", href: "/contact" },
 ];
 
-export const Navbar = ({ settings = [] }: { settings?: any[] }) => {
+export const Navbar = ({ settings = [] }: { settings?: AppSetting[] }) => {
     const [isScrolled, setIsScrolled] = useState(false);
     const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
     const [isProfileOpen, setIsProfileOpen] = useState(false);
@@ -30,15 +31,23 @@ export const Navbar = ({ settings = [] }: { settings?: any[] }) => {
 
     const getSetting = (key: string) => settings.find(s => s.key === key)?.value;
 
-    const isAdmin = (session?.user as any)?.role === "ADMIN";
+    const isAdmin =
+        (session?.user as { role?: string } | undefined)?.role === "ADMIN";
 
     useEffect(() => {
-        setMounted(true);
+        // Deferred to the next frame rather than set synchronously in the
+        // effect body: a synchronous setState here triggers a cascading
+        // render on every mount.
+        const id = requestAnimationFrame(() => setMounted(true));
         const handleScroll = () => {
             setIsScrolled(window.scrollY > 20);
         };
-        window.addEventListener("scroll", handleScroll);
-        return () => window.removeEventListener("scroll", handleScroll);
+        window.addEventListener("scroll", handleScroll, { passive: true });
+        handleScroll();
+        return () => {
+            cancelAnimationFrame(id);
+            window.removeEventListener("scroll", handleScroll);
+        };
     }, []);
 
     return (
@@ -55,12 +64,12 @@ export const Navbar = ({ settings = [] }: { settings?: any[] }) => {
                 <div className="absolute inset-0 rounded-[inherit] glass-dark liquid-nav overflow-hidden -z-10" />
                 <Link href="/" className="flex items-center gap-1.5 md:gap-2">
                     <motion.div
-                        className="w-8 h-8 md:w-10 md:h-10 bg-energy rounded-[12px] md:rounded-[14px] flex items-center justify-center text-white font-black text-lg md:text-xl overflow-hidden shadow-[0_0_20px_rgba(255,69,0,0.4)]"
+                        className="w-8 h-8 md:w-10 md:h-10 bg-energy rounded-[12px] md:rounded-[14px] flex items-center justify-center text-foreground font-black text-lg md:text-xl overflow-hidden shadow-[0_0_20px_rgba(255,69,0,0.4)]"
                         whileHover={{ rotate: 90, scale: 1.1 }}
                     >
                         {getSetting("LOGO_CHAR") || "B"}
                     </motion.div>
-                    <span className="hidden sm:block text-sm md:text-lg font-black italic tracking-tighter text-white uppercase ml-0.5 md:ml-1">
+                    <span className="hidden sm:block text-sm md:text-lg font-display tracking-tight text-foreground uppercase ml-0.5 md:ml-1">
                         {getSetting("BRAND_NAME") || "BUBBLOE"}
                     </span>
                 </Link>
@@ -73,7 +82,7 @@ export const Navbar = ({ settings = [] }: { settings?: any[] }) => {
                         <Magnetic key={link.name}>
                             <Link
                                 href={link.href}
-                                className="relative text-[10px] md:text-[11px] lg:text-[12px] font-black uppercase tracking-[0.2em] md:tracking-[0.3em] text-white/70 hover:text-white transition-all hover:scale-110 active:scale-95"
+                                className="relative text-[10px] md:text-[11px] lg:text-[12px] font-display uppercase tracking-[0.2em] md:tracking-[0.3em] text-foreground/70 hover:text-foreground transition-all hover:scale-110 active:scale-95"
                             >
                                 {link.name}
                             </Link>
@@ -91,12 +100,12 @@ export const Navbar = ({ settings = [] }: { settings?: any[] }) => {
                                 whileTap={{ scale: 0.9 }}
                                 className="relative w-10 h-10 md:w-12 md:h-12 rounded-[14px] md:rounded-[10px] glass flex items-center justify-center group"
                             >
-                                <ShoppingCart className="w-5 h-5 text-white group-hover:text-energy transition-colors" />
+                                <ShoppingCart className="w-5 h-5 text-foreground group-hover:text-energy transition-colors" />
                                 {mounted && cartCount > 0 && (
                                     <motion.span
                                         initial={{ scale: 0 }}
                                         animate={{ scale: 1 }}
-                                        className="absolute -top-1 -right-1 w-4 h-4 md:w-5 md:h-5 bg-energy text-white text-[9px] md:text-[10px] flex items-center justify-center rounded-full font-black"
+                                        className="absolute -top-1 -right-1 w-4 h-4 md:w-5 md:h-5 bg-energy text-[#140B06] text-[9px] md:text-[10px] flex items-center justify-center rounded-full font-black"
                                     >
                                         {cartCount}
                                     </motion.span>
@@ -116,10 +125,10 @@ export const Navbar = ({ settings = [] }: { settings?: any[] }) => {
                                     whileTap={{ scale: 0.95 }}
                                     className="flex items-center gap-2 pl-2 pr-4 py-2 glass rounded-full border border-white/10 hover:border-energy/50 transition-colors"
                                 >
-                                    <div className="w-8 h-8 rounded-full bg-energy flex items-center justify-center text-white font-black text-xs">
+                                    <div className="w-8 h-8 rounded-full bg-energy flex items-center justify-center text-foreground font-black text-xs">
                                         {session.user?.name?.[0].toUpperCase() || "U"}
                                     </div>
-                                    <ChevronDown size={14} className={cn("text-white/40 transition-transform", isProfileOpen && "rotate-180")} />
+                                    <ChevronDown size={14} className={cn("text-foreground/40 transition-transform", isProfileOpen && "rotate-180")} />
                                 </motion.button>
                             </Magnetic>
 
@@ -132,30 +141,30 @@ export const Navbar = ({ settings = [] }: { settings?: any[] }) => {
                                         className="absolute top-full mt-4 right-0 w-64 glass-dark border border-white/10 rounded-[24px] p-4 shadow-2xl z-[100]"
                                     >
                                         <div className="px-4 py-3 border-b border-white/5 mb-2">
-                                            <p className="text-xs font-black uppercase tracking-widest text-white/40 mb-1">Signed in as</p>
-                                            <p className="font-bold text-white truncate">{session.user?.email}</p>
+                                            <p className="text-xs font-display uppercase tracking-widest text-foreground/40 mb-1">Signed in as</p>
+                                            <p className="font-bold text-foreground truncate">{session.user?.email}</p>
                                         </div>
 
                                         <div className="space-y-1">
                                             {isAdmin && (
                                                 <Link href="/admin">
-                                                    <button className="w-full flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-energy hover:text-black transition-all text-white font-bold text-xs uppercase tracking-widest group">
+                                                    <button className="w-full flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-energy hover:text-black transition-all text-foreground font-bold text-xs uppercase tracking-widest group">
                                                         <LayoutDashboard size={16} className="text-energy group-hover:text-black" />
                                                         Dashboard
                                                     </button>
                                                 </Link>
                                             )}
                                             <Link href="/account/orders">
-                                                <button className="w-full flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-white/5 transition-all text-white font-bold text-xs uppercase tracking-widest">
-                                                    <History size={16} className="text-white/40" />
+                                                <button className="w-full flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-white/5 transition-all text-foreground font-bold text-xs uppercase tracking-widest">
+                                                    <History size={16} className="text-foreground/40" />
                                                     Orders
                                                 </button>
                                             </Link>
                                             <button
                                                 onClick={() => signOut()}
-                                                className="w-full flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-red-500/10 hover:text-red-500 transition-all text-white font-bold text-xs uppercase tracking-widest"
+                                                className="w-full flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-red-500/10 hover:text-red-500 transition-all text-foreground font-bold text-xs uppercase tracking-widest"
                                             >
-                                                <LogOut size={16} className="text-white/40 group-hover:text-red-500" />
+                                                <LogOut size={16} className="text-foreground/40 group-hover:text-red-500" />
                                                 Logout
                                             </button>
                                         </div>
@@ -166,7 +175,7 @@ export const Navbar = ({ settings = [] }: { settings?: any[] }) => {
                     ) : (
                         <div className="flex items-center gap-2">
                             <Link href="/login" className="hidden sm:block">
-                                <button className="text-[10px] font-black uppercase tracking-[0.2em] text-white/60 hover:text-white px-4 py-2">
+                                <button className="text-[10px] font-display uppercase tracking-[0.2em] text-foreground/60 hover:text-foreground px-4 py-2">
                                     Login
                                 </button>
                             </Link>
@@ -174,7 +183,7 @@ export const Navbar = ({ settings = [] }: { settings?: any[] }) => {
                                 <motion.button
                                     whileHover={{ scale: 1.05 }}
                                     whileTap={{ scale: 0.95 }}
-                                    className="bg-energy text-white text-[10px] font-black uppercase tracking-[0.2em] px-6 py-2.5 rounded-full shadow-[0_0_20px_rgba(255,69,0,0.2)]"
+                                    className="bg-energy text-[#140B06] text-[10px] font-display uppercase tracking-[0.2em] px-6 py-2.5 rounded-full shadow-[0_0_20px_rgba(255,69,0,0.2)]"
                                 >
                                     Join
                                 </motion.button>
@@ -183,7 +192,7 @@ export const Navbar = ({ settings = [] }: { settings?: any[] }) => {
                     )}
 
                     <button
-                        className="md:hidden w-10 h-10 rounded-[14px] glass flex items-center justify-center text-white"
+                        className="md:hidden w-10 h-10 rounded-[14px] glass flex items-center justify-center text-foreground"
                         onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
                     >
                         {isMobileMenuOpen ? <X size={20} /> : <Menu size={20} />}
@@ -210,7 +219,7 @@ export const Navbar = ({ settings = [] }: { settings?: any[] }) => {
                             >
                                 <Link
                                     href={link.href}
-                                    className="text-2xl font-black uppercase tracking-[0.3em] text-white hover:text-energy transition-colors block py-2"
+                                    className="text-2xl font-display uppercase tracking-[0.3em] text-foreground hover:text-energy transition-colors block py-2"
                                     onClick={() => setIsMobileMenuOpen(false)}
                                 >
                                     {link.name}

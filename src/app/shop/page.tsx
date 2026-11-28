@@ -5,6 +5,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { GlassCard } from "@/components/GlassCard";
 
 import { formatUsdToPkr, usdToPkr } from "@/lib/currency";
+import type { CatalogProduct } from "@/lib/types";
 
 const products = [
     { id: 1, name: "PURE VANILLA", price: formatUsdToPkr(3.99), priceNum: usdToPkr(3.99), image: "/images/vanilla.png", color: "bg-[#FFFDD0]" },
@@ -14,7 +15,7 @@ const products = [
 ];
 
 export default function ShopPage() {
-    const [products, setProducts] = useState<any[]>([]);
+    const [products, setProducts] = useState<CatalogProduct[]>([]);
     const [isLoading, setIsLoading] = useState(true);
 
     useEffect(() => {
@@ -52,7 +53,7 @@ export default function ShopPage() {
                             <motion.p
                                 initial={{ opacity: 0, y: 10 }}
                                 animate={{ opacity: 1, y: 0 }}
-                                className="text-white/60 font-bold text-lg"
+                                className="text-foreground/60 font-bold text-lg"
                             >
                                 Loading Shop...
                             </motion.p>
@@ -71,15 +72,15 @@ export default function ShopPage() {
                             initial={{ y: 20, opacity: 0 }}
                             animate={{ y: 0, opacity: isLoading ? 0 : 1 }}
                             transition={{ delay: 0.2 }}
-                            className="text-4xl sm:text-5xl md:text-7xl font-black tracking-tighter mb-3 md:mb-4 text-white"
+                            className="text-4xl sm:text-5xl md:text-7xl font-black tracking-tighter mb-3 md:mb-4 text-foreground"
                         >
-                            ENERGY <span className="text-energy italic">SHOP</span>
+                            ENERGY <span className="text-energy">SHOP</span>
                         </motion.h1>
                         <motion.p
                             initial={{ y: 20, opacity: 0 }}
                             animate={{ y: 0, opacity: isLoading ? 0 : 1 }}
                             transition={{ delay: 0.3 }}
-                            className="text-white/60 font-medium max-w-xl mx-auto text-sm md:text-base"
+                            className="text-foreground/60 font-medium max-w-xl mx-auto text-sm md:text-base"
                         >
                             Premium energy drinks engineered for peak performance. Experience explosive flavors with maximum energy boost.
                         </motion.p>
@@ -93,7 +94,13 @@ export default function ShopPage() {
                                 animate={{ opacity: isLoading ? 0 : 1, y: 0 }}
                                 transition={{ delay: 0.4 + idx * 0.1 }}
                             >
-                                <GlassCard product={product} />
+                                <GlassCard
+                                    product={{
+                                        ...product,
+                                        color: product.color ?? "bg-surface-2",
+                                        inventory: product.inventory ?? 0,
+                                    }}
+                                />
                             </motion.div>
                         ))}
                     </div>

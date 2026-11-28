@@ -48,7 +48,7 @@ export default function ProductDetailPage() {
 
     if (!isLoading && !product) {
         return (
-            <div className="min-h-screen flex items-center justify-center bg-background text-white">
+            <div className="min-h-screen flex items-center justify-center bg-background text-foreground">
                 <div className="text-center">
                     <h1 className="text-4xl font-black mb-4">PRODUCT NOT FOUND</h1>
                     <Link href="/shop" className="text-energy hover:underline">Return to Shop</Link>
@@ -83,7 +83,7 @@ export default function ProductDetailPage() {
                             <motion.p
                                 initial={{ opacity: 0, y: 10 }}
                                 animate={{ opacity: 1, y: 0 }}
-                                className="text-white/60 font-bold text-lg"
+                                className="text-foreground/60 font-bold text-lg"
                             >
                                 Loading Product...
                             </motion.p>
@@ -145,7 +145,7 @@ export default function ProductDetailPage() {
                                             Premium Energy
                                         </span>
                                         {isOutOfStock ? (
-                                            <span className="px-3 py-1 bg-red-500 text-white rounded-full text-xs font-bold uppercase">
+                                            <span className="px-3 py-1 bg-red-500 text-foreground rounded-full text-xs font-bold uppercase">
                                                 Out of Stock
                                             </span>
                                         ) : isLowStock ? (
@@ -153,12 +153,12 @@ export default function ProductDetailPage() {
                                                 Low Stock: {product.inventory}
                                             </span>
                                         ) : (
-                                            <span className="px-3 py-1 bg-green-500 text-white rounded-full text-xs font-bold uppercase">
+                                            <span className="px-3 py-1 bg-green-500 text-foreground rounded-full text-xs font-bold uppercase">
                                                 In Stock: {product.inventory}
                                             </span>
                                         )}
                                     </div>
-                                    <h1 className="text-5xl md:text-7xl font-black italic tracking-tighter mb-6 uppercase">
+                                    <h1 className="text-5xl md:text-7xl font-display tracking-tight mb-6 uppercase">
                                         {product.name}
                                     </h1>
                                     <p className="text-3xl font-bold text-energy mb-6">
@@ -176,12 +176,12 @@ export default function ProductDetailPage() {
                                             <span className="text-[10px] uppercase font-bold text-foreground/50">Caffeine</span>
                                         </div>
                                         <div className="flex flex-col items-center gap-2 glass p-4 rounded-2xl">
-                                            <Droplets className="text-blue-400" />
+                                            <Droplets className="text-mint" />
                                             <span className="font-black text-xl">0G</span>
                                             <span className="text-[10px] uppercase font-bold text-foreground/50">Sugar</span>
                                         </div>
                                         <div className="flex flex-col items-center gap-2 glass p-4 rounded-2xl">
-                                            <Wind className="text-green-400" />
+                                            <Wind className="text-vanilla" />
                                             <span className="font-black text-xl">100%</span>
                                             <span className="text-[10px] uppercase font-bold text-foreground/50">Natural</span>
                                         </div>
@@ -205,7 +205,7 @@ export default function ProductDetailPage() {
                                             setTimeout(() => setAddedToCart(false), 2000);
                                         }}
                                         className={cn(
-                                            "w-full py-5 text-white rounded-2xl font-black text-xl flex items-center justify-center gap-3 shadow-lg transition-all",
+                                            "w-full py-5 text-foreground rounded-2xl font-black text-xl flex items-center justify-center gap-3 shadow-lg transition-all",
                                             isOutOfStock ? "bg-gray-500 cursor-not-allowed" : addedToCart ? "bg-green-500" : "bg-energy hover:bg-energy/90"
                                         )}
                                     >
@@ -284,7 +284,7 @@ export default function ProductDetailPage() {
 
                                     <div className="mt-8 p-6 bg-energy/10 border border-energy/20 rounded-2xl">
                                         <p className="text-sm text-foreground/60 italic">
-                                            <strong className="text-energy font-black not-italic">Note:</strong> This product contains caffeine.
+                                            <strong className="text-energy font-display not-">Note:</strong> This product contains caffeine.
                                             Not recommended for children, pregnant or nursing women, or individuals sensitive to caffeine.
                                             Please consume responsibly.
                                         </p>

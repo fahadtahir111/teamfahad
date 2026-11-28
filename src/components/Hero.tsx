@@ -8,6 +8,7 @@ import Link from "next/link";
 import { cn } from "@/lib/utils";
 import { Magnetic } from "./Magnetic";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
+import type { AppSetting } from "@/lib/types";
 
 const flavors = [
     {
@@ -39,7 +40,7 @@ const flavors = [
     }
 ];
 
-export const Hero = ({ settings }: { settings?: any[] }) => {
+export const Hero = ({ settings }: { settings?: AppSetting[] }) => {
     const getSetting = (key: string, fallback: string) =>
         settings?.find(s => s.key === key)?.value || fallback;
 
@@ -124,7 +125,7 @@ export const Hero = ({ settings }: { settings?: any[] }) => {
                             initial={{ opacity: 0, y: reducedMotion ? 0 : -20 }}
                             animate={{ opacity: 1, y: 0 }}
                             transition={{ delay: reducedMotion ? 0 : 0.2 }}
-                            className={cn("inline-flex items-center gap-2 px-4 py-2 rounded-full glass mb-6 text-[10px] md:text-xs font-bold uppercase tracking-widest text-white shadow-xl relative overflow-hidden")}
+                            className={cn("inline-flex items-center gap-2 px-4 py-2 rounded-full glass mb-6 text-[10px] md:text-xs font-bold uppercase tracking-widest text-foreground shadow-xl relative overflow-hidden")}
                         >
                             {!reducedMotion && (
                                 <motion.div
@@ -137,14 +138,18 @@ export const Hero = ({ settings }: { settings?: any[] }) => {
                             <span className="relative z-10">Bubbloe Energy</span>
                         </motion.div>
 
-                        <h1 className="text-3xl sm:text-4xl md:text-6xl lg:text-8xl font-black tracking-tighter text-white mb-4 md:mb-6 leading-none uppercase italic drop-shadow-[0_10px_30px_rgba(0,0,0,0.5)]">
+                        {/* Stepped down from lg:text-8xl: Archivo Black is much
+                            wider than the old system face, so the same sizes
+                            ran this headline to five lines and pushed the copy
+                            and CTA below the fold. */}
+                        <h1 className="mb-4 text-3xl font-display uppercase leading-[0.92] tracking-tight text-balance text-foreground drop-shadow-[0_10px_30px_rgba(0,0,0,0.5)] sm:text-4xl md:mb-6 md:text-5xl lg:text-7xl">
                             {getSetting("HERO_TITLE", "MAXIMUM ENERGY")} <br />
                             <span className={cn("transition-colors duration-1000", activeFlavor.id === "vanilla" ? "text-[#F3E5AB] drop-shadow-[0_0_20px_rgba(243,229,171,0.3)]" : activeFlavor.id === "peach" ? "text-orange-400 drop-shadow-[0_0_20px_rgba(251,191,36,0.3)]" : "text-mint drop-shadow-[0_0_20px_rgba(152,255,237,0.3)]")}>
                                 {activeFlavor.id === "vanilla" ? "BOOST" : activeFlavor.id === "peach" ? "POWER" : "SURGE"}
                             </span>
                         </h1>
 
-                        <p className="text-sm md:text-base lg:text-xl text-white/50 mb-6 md:mb-10 max-w-md font-medium mx-auto md:mx-0 leading-relaxed">
+                        <p className="text-sm md:text-base lg:text-xl text-foreground/50 mb-6 md:mb-10 max-w-md font-medium mx-auto md:mx-0 leading-relaxed">
                             {getSetting("HERO_SUBTITLE", "Premium energy drinks with explosive flavors. Experience maximum energy boost.")}
                         </p>
 
@@ -154,16 +159,19 @@ export const Hero = ({ settings }: { settings?: any[] }) => {
                                     <motion.button
                                         whileHover={{ scale: 1.05 }}
                                         whileTap={{ scale: 0.95 }}
-                                        className={cn("w-full sm:w-auto px-8 md:px-10 py-4 md:py-5 text-black rounded-full font-black text-base md:text-lg lg:text-xl flex items-center justify-center gap-3 shadow-xl hover:shadow-1xl transition-all duration-500 will-change-transform", activeFlavor.color, activeFlavor.shadow)}
+                                        className={cn(
+                                            "group flex w-full items-center justify-center gap-3 whitespace-nowrap rounded-full px-9 py-4 text-base font-extrabold text-[#140B06] transition-colors duration-300 sm:w-auto md:px-11 md:py-5 md:text-lg",
+                                            activeFlavor.color,
+                                        )}
                                     >
                                         {getSetting("HERO_CTA_TEXT", "SHOP NOW")}
-                                        <ArrowRight className="w-4 h-4 md:w-5 md:h-5" />
+                                        <ArrowRight className="h-4 w-4 shrink-0 transition-transform duration-300 group-hover:translate-x-1 md:h-5 md:w-5" />
                                     </motion.button>
                                 </Link>
                             </Magnetic>
 
                             <Magnetic>
-                                <Link href="/flavours" className="text-xs md:text-sm font-black uppercase tracking-widest text-white/50 hover:text-energy transition-colors flex items-center gap-2">
+                                <Link href="/flavours" className="text-xs md:text-sm font-display uppercase tracking-widest text-foreground/50 hover:text-energy transition-colors flex items-center gap-2">
                                     <Info className="w-3 h-3 md:w-4 md:h-4" />
                                     View Flavors
                                 </Link>
@@ -217,7 +225,7 @@ export const Hero = ({ settings }: { settings?: any[] }) => {
 
                                 <div className="absolute bottom-6 left-6 right-6 md:bottom-10 md:left-10 md:right-10">
                                     <span className="text-energy font-black text-[9px] md:text-[10px] uppercase tracking-[0.3em] block mb-1 opacity-70">{activeFlavor.name} edition</span>
-                                    <h4 className="text-3xl md:text-5xl font-black italic text-white uppercase leading-[0.85] tracking-tighter">FUTURE <br /> LIQUID</h4>
+                                    <h4 className="text-3xl md:text-5xl font-display text-foreground uppercase leading-[0.85] tracking-tighter">FUTURE <br /> LIQUID</h4>
                                 </div>
                             </motion.div>
 
@@ -232,8 +240,8 @@ export const Hero = ({ settings }: { settings?: any[] }) => {
                                     transition={{ duration: 2, repeat: Infinity }}
                                     className="absolute inset-0 border-2 border-white/30 rounded-full"
                                 />
-                                <Droplets className="text-white w-6 h-6 md:w-8 md:h-8 mb-1 relative z-10" />
-                                <span className="text-[7px] md:text-[9px] font-black uppercase text-white tracking-widest relative z-10">Molecular</span>
+                                <Droplets className="text-foreground w-6 h-6 md:w-8 md:h-8 mb-1 relative z-10" />
+                                <span className="text-[7px] md:text-[9px] font-display uppercase text-foreground tracking-widest relative z-10">Molecular</span>
                             </motion.div>
                         </motion.div>
                     </AnimatePresence>
@@ -258,9 +266,9 @@ export const Hero = ({ settings }: { settings?: any[] }) => {
             <motion.div
                 animate={{ y: [0, 10, 0] }}
                 transition={{ duration: 2, repeat: Infinity }}
-                className="absolute bottom-10 left-1/2 -translate-x-1/2 text-white/20 flex flex-col items-center hidden md:flex"
+                className="absolute bottom-10 left-1/2 -translate-x-1/2 text-foreground/20 flex flex-col items-center hidden md:flex"
             >
-                <span className="text-[10px] font-black uppercase tracking-[0.4em] mb-2">Dive In</span>
+                <span className="text-[10px] font-display uppercase tracking-[0.4em] mb-2">Dive In</span>
                 <div className="w-[1px] h-12 bg-white/20" />
             </motion.div>
         </section>

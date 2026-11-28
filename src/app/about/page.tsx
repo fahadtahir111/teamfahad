@@ -52,7 +52,7 @@ export default function AboutPage() {
                             <motion.p
                                 initial={{ opacity: 0, y: 10 }}
                                 animate={{ opacity: 1, y: 0 }}
-                                className="text-white/60 font-bold text-lg"
+                                className="text-foreground/60 font-bold text-lg"
                             >
                                 Loading About...
                             </motion.p>
@@ -106,15 +106,15 @@ export default function AboutPage() {
                                 initial={{ opacity: 0, y: 20 }}
                                 animate={{ opacity: 1, y: 0 }}
                                 transition={{ delay: 0.2 }}
-                                className="inline-flex items-center gap-2 px-4 py-2 rounded-full glass mb-6 md:mb-8 text-xs font-bold uppercase tracking-widest text-white shadow-xl"
+                                className="inline-flex items-center gap-2 px-4 py-2 rounded-full glass mb-6 md:mb-8 text-xs font-bold uppercase tracking-widest text-foreground shadow-xl"
                             >
                                 <Zap className="w-4 h-4 text-energy" />
                                 Our Story
                             </motion.div>
-                            <h1 className="text-4xl sm:text-5xl md:text-7xl lg:text-[10rem] font-black tracking-tighter italic mb-4 md:mb-6 leading-none uppercase text-white">
+                            <h1 className="text-4xl sm:text-5xl md:text-7xl lg:text-[10rem] font-display tracking-tighter  mb-4 md:mb-6 leading-none uppercase text-foreground">
                                 {getSetting("ABOUT_TITLE", "PREMIUM ENERGY")}
                             </h1>
-                            <p className="text-base md:text-xl lg:text-2xl xl:text-3xl font-medium text-white/50 max-w-3xl mx-auto leading-relaxed px-4">
+                            <p className="text-base md:text-xl lg:text-2xl xl:text-3xl font-medium text-foreground/50 max-w-3xl mx-auto leading-relaxed px-4">
                                 {getSetting("BRAND_MANIFESTO", "We don't just make energy drinks. We craft premium beverages engineered for maximum performance, explosive flavors, and sustained energy.")}
                             </p>
                         </motion.div>
@@ -130,10 +130,10 @@ export default function AboutPage() {
                             viewport={{ once: true }}
                             className="text-center mb-12 md:mb-16"
                         >
-                            <h2 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-black italic tracking-tighter mb-3 md:mb-4 uppercase text-white">
+                            <h2 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-display tracking-tight mb-3 md:mb-4 uppercase text-foreground">
                                 OUR <span className="text-energy">JOURNEY</span>
                             </h2>
-                            <p className="text-sm md:text-base lg:text-lg text-white/50 max-w-2xl mx-auto">
+                            <p className="text-sm md:text-base lg:text-lg text-foreground/50 max-w-2xl mx-auto">
                                 From humble beginnings to global recognition
                             </p>
                         </motion.div>
@@ -164,17 +164,17 @@ export default function AboutPage() {
 
                                     <div className="relative z-10">
                                         <div className="flex justify-between items-start mb-4 md:mb-6">
-                                            <span className="text-energy font-black text-3xl md:text-4xl lg:text-5xl italic leading-none">{m.year}</span>
+                                            <span className="text-energy font-display text-3xl md:text-4xl lg:text-5xl  leading-none">{m.year}</span>
                                             <motion.div
                                                 whileHover={{ rotate: 360, scale: 1.1 }}
                                                 transition={{ duration: 0.5 }}
-                                                className="w-12 h-12 md:w-14 md:h-14 lg:w-16 lg:h-16 bg-energy/10 border border-energy/30 rounded-xl md:rounded-2xl flex items-center justify-center text-energy group-hover:bg-energy group-hover:text-white transition-all duration-500 shadow-lg"
+                                                className="w-12 h-12 md:w-14 md:h-14 lg:w-16 lg:h-16 bg-energy/10 border border-energy/30 rounded-xl md:rounded-2xl flex items-center justify-center text-energy group-hover:bg-energy group-hover:text-[#140B06] transition-all duration-500 shadow-lg"
                                             >
                                                 {m.icon}
                                             </motion.div>
                                         </div>
-                                        <h3 className="text-2xl md:text-3xl lg:text-4xl font-black mb-3 md:mb-4 uppercase tracking-tighter leading-none text-white italic">{m.title}</h3>
-                                        <p className="text-white/60 text-base md:text-lg lg:text-xl leading-relaxed font-medium">{m.desc}</p>
+                                        <h3 className="text-2xl md:text-3xl lg:text-4xl font-display mb-3 md:mb-4 uppercase tracking-tighter leading-none text-foreground ">{m.title}</h3>
+                                        <p className="text-foreground/60 text-base md:text-lg lg:text-xl leading-relaxed font-medium">{m.desc}</p>
                                     </div>
                                 </motion.div>
                             ))}
@@ -205,15 +205,15 @@ export default function AboutPage() {
 
                             {/* Data Stream Particles */}
                             <div className="absolute inset-0 overflow-hidden pointer-events-none opacity-20">
-                                {[...Array(8)].map((_, i) => (
+                                {STREAM_PARTICLES.map((particle, i) => (
                                     <motion.div
                                         key={i}
                                         animate={{
                                             y: ["-100%", "200%"],
-                                            x: [Math.random() * 100 + "%", Math.random() * 100 + "%"]
+                                            x: [`${particle.from}%`, `${particle.to}%`]
                                         }}
                                         transition={{
-                                            duration: 10 + Math.random() * 10,
+                                            duration: particle.duration,
                                             repeat: Infinity,
                                             ease: "linear",
                                             delay: i * 1.5
@@ -250,17 +250,17 @@ export default function AboutPage() {
                                         <span className="text-energy font-black text-xs md:text-sm uppercase tracking-[0.3em] md:tracking-[0.4em]">Our Mission</span>
                                     </div>
 
-                                    <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl xl:text-6xl font-black italic mb-4 md:mb-6 lg:mb-8 uppercase tracking-tight sm:tracking-tighter text-white leading-tight md:leading-[0.9]">
+                                    <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl xl:text-6xl font-display mb-4 md:mb-6 lg:mb-8 uppercase tracking-tight sm:tracking-tighter text-foreground leading-tight md:leading-[0.9]">
                                         PREMIUM ENERGY <span className="text-2xl sm:text-3xl md:text-5xl lg:text-7xl xl:text-8xl block mt-2 break-words">FOR EVERYONE.</span>
                                     </h2>
 
-                                    <p className="text-sm md:text-base lg:text-lg xl:text-xl font-medium text-white/50 mb-6 md:mb-8 lg:mb-12 leading-relaxed">
+                                    <p className="text-sm md:text-base lg:text-lg xl:text-xl font-medium text-foreground/50 mb-6 md:mb-8 lg:mb-12 leading-relaxed">
                                         Every can of Bubbloe is crafted with premium ingredients. We bridge the gap between natural energy and maximum performance. Experience clean, sustained energy that powers your day. Created for achievers who demand the best.
                                     </p>
 
                                     <div className="flex flex-col sm:flex-row gap-4 md:gap-6">
                                         <Magnetic>
-                                            <Link href="/shop" className="px-8 md:px-10 py-4 md:py-5 bg-energy text-white rounded-xl md:rounded-2xl font-black text-sm md:text-base flex items-center justify-center gap-2 group shadow-xl hover:shadow-energy/20 transition-all">
+                                            <Link href="/shop" className="px-8 md:px-10 py-4 md:py-5 bg-energy text-[#140B06] rounded-xl md:rounded-2xl font-black text-sm md:text-base flex items-center justify-center gap-2 group shadow-xl hover:shadow-energy/20 transition-all">
                                                 SHOP NOW
                                                 <ArrowRight className="group-hover:translate-x-1 transition-transform w-4 h-4 md:w-5 md:h-5" />
                                             </Link>
@@ -325,14 +325,14 @@ export default function AboutPage() {
                                 className="absolute inset-0 border-2 border-energy/30 rounded-full"
                             />
                         </motion.div>
-                        <h2 className="text-3xl sm:text-4xl md:text-5xl lg:text-7xl xl:text-[10rem] font-black italic mb-4 md:mb-6 lg:mb-8 xl:mb-12 tracking-tighter leading-none uppercase text-white">
+                        <h2 className="text-3xl sm:text-4xl md:text-5xl lg:text-7xl xl:text-[10rem] font-display mb-4 md:mb-6 lg:mb-8 xl:mb-12 tracking-tighter leading-none uppercase text-foreground">
                             READY TO <br /> <span className="text-energy">POWER UP?</span>
                         </h2>
-                        <p className="text-sm md:text-base lg:text-lg text-white/50 mb-6 md:mb-8 max-w-xl mx-auto">
+                        <p className="text-sm md:text-base lg:text-lg text-foreground/50 mb-6 md:mb-8 max-w-xl mx-auto">
                             Join thousands of customers experiencing maximum energy boost
                         </p>
                         <Magnetic>
-                            <Link href="/shop" className="inline-block px-8 py-4 md:px-12 md:py-6 lg:px-14 lg:py-7 bg-white text-[#0a0a0a] text-base md:text-xl lg:text-2xl font-black rounded-xl md:rounded-2xl lg:rounded-3xl hover:bg-energy hover:text-white transition-all duration-500 shadow-2xl hover:shadow-energy/30">
+                            <Link href="/shop" className="inline-block px-8 py-4 md:px-12 md:py-6 lg:px-14 lg:py-7 bg-white text-[#0a0a0a] text-base md:text-xl lg:text-2xl font-black rounded-xl md:rounded-2xl lg:rounded-3xl hover:bg-energy hover:text-[#140B06] transition-all duration-500 shadow-2xl hover:shadow-energy/30">
                                 GET BUBBLOE NOW
                             </Link>
                         </Magnetic>
@@ -343,7 +343,28 @@ export default function AboutPage() {
     );
 }
 
-const SpecCard = ({ icon, title, desc, delay }: any) => {
+interface SpecCardProps {
+    icon: React.ReactNode;
+    title: string;
+    desc: string;
+    delay?: number;
+}
+
+/**
+ * Fixed offsets for the data-stream particles.
+ *
+ * These were Math.random() calls inside the render. React may re-render a
+ * component at any time, and each render handed framer-motion different
+ * targets, so the animation restarted from a new position. Deriving them once
+ * from the index keeps every frame stable and still looks scattered.
+ */
+const STREAM_PARTICLES = Array.from({ length: 8 }, (_, i) => ({
+    from: (i * 37) % 100,
+    to: (i * 61 + 23) % 100,
+    duration: 10 + ((i * 7) % 10),
+}));
+
+const SpecCard = ({ icon, title, desc, delay = 0 }: SpecCardProps) => {
     return (
         <motion.div
             initial={{ opacity: 0, scale: 0.9 }}
@@ -363,12 +384,12 @@ const SpecCard = ({ icon, title, desc, delay }: any) => {
             <motion.div
                 whileHover={{ rotate: 360, scale: 1.1 }}
                 transition={{ duration: 0.5 }}
-                className="relative z-10 w-14 h-14 md:w-16 md:h-16 bg-energy/10 border border-energy/20 rounded-xl md:rounded-2xl flex items-center justify-center text-energy mb-4 md:mb-6 group-hover:bg-energy group-hover:text-white transition-all duration-500 shadow-lg"
+                className="relative z-10 w-14 h-14 md:w-16 md:h-16 bg-energy/10 border border-energy/20 rounded-xl md:rounded-2xl flex items-center justify-center text-energy mb-4 md:mb-6 group-hover:bg-energy group-hover:text-[#140B06] transition-all duration-500 shadow-lg"
             >
                 {icon}
             </motion.div>
-            <h4 className="relative z-10 text-lg md:text-xl font-black text-white italic uppercase tracking-tighter mb-2">{title}</h4>
-            <p className="relative z-10 text-[10px] md:text-xs font-black text-white/50 uppercase tracking-widest">{desc}</p>
+            <h4 className="relative z-10 text-lg md:text-xl font-display text-foreground  uppercase tracking-tighter mb-2">{title}</h4>
+            <p className="relative z-10 text-[10px] md:text-xs font-black text-foreground/50 uppercase tracking-widest">{desc}</p>
         </motion.div>
     );
 };

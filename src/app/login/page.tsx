@@ -39,7 +39,7 @@ export default function LoginPage() {
     };
 
     return (
-        <div className="min-h-screen bg-[#050505] flex items-center justify-center p-6 relative overflow-hidden text-white">
+        <div className="min-h-screen bg-[#050505] flex items-center justify-center p-6 relative overflow-hidden text-foreground">
             <div className="absolute top-0 left-0 w-full h-full">
                 <div className="absolute top-[-10%] right-[-10%] w-[40%] h-[40%] bg-energy/10 blur-[120px] rounded-full" />
             </div>
@@ -51,10 +51,10 @@ export default function LoginPage() {
             >
                 <div className="text-center mb-10">
                     <Link href="/" className="text-4xl font-black tracking-tighter inline-block mb-4">
-                        BUBBLOE<span className="text-energy italic">.DRNK</span>
+                        BUBBLOE<span className="text-energy">.DRNK</span>
                     </Link>
-                    <h1 className="text-2xl font-black italic">WELCOME <span className="text-energy">BACK</span></h1>
-                    <p className="text-white/40 mt-2">Access the energy control center.</p>
+                    <h1 className="text-2xl font-display">WELCOME <span className="text-energy">BACK</span></h1>
+                    <p className="text-foreground/40 mt-2">Access the energy control center.</p>
                 </div>
 
                 <div className="bg-[#0a0a0a] border border-white/10 p-8 rounded-[32px] shadow-2xl">
@@ -66,7 +66,7 @@ export default function LoginPage() {
                         )}
 
                         <div className="space-y-2">
-                            <label className="text-xs font-black uppercase tracking-widest text-white/40 ml-1">Email Address</label>
+                            <label className="text-xs font-black uppercase tracking-widest text-foreground/40 ml-1">Email Address</label>
                             <input
                                 required
                                 type="email"
@@ -79,7 +79,7 @@ export default function LoginPage() {
 
                         <div className="space-y-2">
                             <div className="flex justify-between items-center ml-1">
-                                <label className="text-xs font-black uppercase tracking-widest text-white/40">Password</label>
+                                <label className="text-xs font-black uppercase tracking-widest text-foreground/40">Password</label>
                                 <Link href="#" className="text-[10px] font-black uppercase tracking-widest text-energy/60 hover:text-energy">Forgot?</Link>
                             </div>
                             <input
@@ -106,7 +106,7 @@ export default function LoginPage() {
                     </form>
 
                     <div className="mt-8 pt-8 border-t border-white/5 text-center">
-                        <p className="text-white/40 text-sm">
+                        <p className="text-foreground/40 text-sm">
                             New to the revolution?{" "}
                             <Link href="/signup" className="text-energy font-bold hover:underline">
                                 Join Now

@@ -12,6 +12,7 @@ import { useSession } from "next-auth/react";
 import { orderService } from "@/services/orderService";
 import { couponService } from "@/services/couponService";
 import { Tag } from "lucide-react";
+import { apiErrorMessage, type AppliedCoupon } from "@/lib/types";
 
 export default function CheckoutPage() {
     const { data: session } = useSession();
@@ -36,7 +37,7 @@ export default function CheckoutPage() {
     const [isComplete, setIsComplete] = useState(false);
     const [couponCode, setCouponCode] = useState("");
     const [isApplyingCoupon, setIsApplyingCoupon] = useState(false);
-    const [appliedCoupon, setAppliedCoupon] = useState<any>(null);
+    const [appliedCoupon, setAppliedCoupon] = useState<AppliedCoupon | null>(null);
     const [couponError, setCouponError] = useState("");
 
     useEffect(() => {
@@ -66,9 +67,9 @@ export default function CheckoutPage() {
             const result = await couponService.validate(couponCode, total);
             setAppliedCoupon(result);
             setCouponError("");
-        } catch (error: any) {
+        } catch (error) {
             setAppliedCoupon(null);
-            setCouponError(error.response?.data?.error || "Invalid coupon code");
+            setCouponError(apiErrorMessage(error, "Invalid coupon code"));
         } finally {
             setIsApplyingCoupon(false);
         }
@@ -101,12 +102,12 @@ export default function CheckoutPage() {
                     router.push("/");
                 }, 3000);
             }
-        } catch (error: any) {
+        } catch (error) {
             console.error("Checkout error:", error);
             setIsProcessing(false);
 
             // Auto-fix for stale cart items
-            const errorMessage = error.response?.data?.error || error.message || "Failed to place order.";
+            const errorMessage = apiErrorMessage(error, "Failed to place order.");
 
             if (errorMessage.includes("not found")) {
                 const match = errorMessage.match(/Product (.*) not found/);
@@ -147,7 +148,7 @@ export default function CheckoutPage() {
                                 <motion.p
                                     initial={{ opacity: 0, y: 10 }}
                                     animate={{ opacity: 1, y: 0 }}
-                                    className="text-white/60 font-bold text-lg"
+                                    className="text-foreground/60 font-bold text-lg"
                                 >
                                     Loading Checkout...
                                 </motion.p>
@@ -167,16 +168,16 @@ export default function CheckoutPage() {
                             animate={{ opacity: 1, y: 0 }}
                             className="glass-dark p-8 md:p-12 rounded-[40px] md:rounded-[60px]"
                         >
-                            <h1 className="text-3xl md:text-5xl font-black italic tracking-tighter mb-4 text-white uppercase">
+                            <h1 className="text-3xl md:text-5xl font-display tracking-tight mb-4 text-foreground uppercase">
                                 No Items in Cart
                             </h1>
-                            <p className="text-white/50 mb-8 text-sm md:text-base">
+                            <p className="text-foreground/50 mb-8 text-sm md:text-base">
                                 Add some energy drinks to your cart first!
                             </p>
                             <Magnetic>
                                 <Link
                                     href="/shop"
-                                    className="inline-block px-8 py-4 md:px-12 md:py-5 bg-energy text-white rounded-full font-black text-base md:text-lg flex items-center justify-center gap-2 mx-auto hover:scale-105 transition-transform"
+                                    className="px-8 py-4 md:px-12 md:py-5 bg-energy text-[#140B06] rounded-full font-black text-base md:text-lg inline-flex items-center justify-center gap-2 mx-auto hover:scale-105 transition-transform whitespace-nowrap"
                                 >
                                     <Zap className="w-5 h-5" />
                                     SHOP NOW
@@ -204,15 +205,15 @@ export default function CheckoutPage() {
                             transition={{ type: "spring", stiffness: 200, damping: 15 }}
                             className="w-20 h-20 md:w-24 md:h-24 bg-energy rounded-full flex items-center justify-center mx-auto mb-6"
                         >
-                            <Check className="w-12 h-12 md:w-16 md:h-16 text-white" />
+                            <Check className="w-12 h-12 md:w-16 md:h-16 text-foreground" />
                         </motion.div>
-                        <h1 className="text-3xl md:text-5xl font-black italic tracking-tighter mb-4 text-white uppercase">
+                        <h1 className="text-3xl md:text-5xl font-display tracking-tight mb-4 text-foreground uppercase">
                             Order <span className="text-energy">Complete!</span>
                         </h1>
-                        <p className="text-white/50 mb-8 text-sm md:text-base">
+                        <p className="text-foreground/50 mb-8 text-sm md:text-base">
                             Thank you for your purchase! Your energy drinks are on the way.
                         </p>
-                        <p className="text-white/30 text-xs md:text-sm">
+                        <p className="text-foreground/30 text-xs md:text-sm">
                             Redirecting to home...
                         </p>
                     </div>
@@ -240,7 +241,7 @@ export default function CheckoutPage() {
                             <motion.p
                                 initial={{ opacity: 0, y: 10 }}
                                 animate={{ opacity: 1, y: 0 }}
-                                className="text-white/60 font-bold text-lg"
+                                className="text-foreground/60 font-bold text-lg"
                             >
                                 Loading Checkout...
                             </motion.p>
@@ -256,7 +257,7 @@ export default function CheckoutPage() {
                 <div className="max-w-7xl mx-auto">
                     <Link
                         href="/cart"
-                        className="inline-flex items-center gap-2 text-white/50 hover:text-energy mb-6 md:mb-8 transition-colors text-sm md:text-base"
+                        className="inline-flex items-center gap-2 text-foreground/50 hover:text-energy mb-6 md:mb-8 transition-colors text-sm md:text-base"
                     >
                         <ArrowLeft className="w-4 h-4" />
                         Back to Cart
@@ -270,13 +271,13 @@ export default function CheckoutPage() {
                                 animate={{ opacity: 1, y: 0 }}
                                 className="glass-dark p-6 md:p-8 rounded-[32px] md:rounded-[40px] mb-6"
                             >
-                                <h2 className="text-2xl md:text-3xl font-black italic tracking-tighter mb-6 text-white uppercase">
+                                <h2 className="text-2xl md:text-3xl font-display tracking-tight mb-6 text-foreground uppercase">
                                     Shipping Information
                                 </h2>
                                 <form onSubmit={handleSubmit} className="space-y-4 md:space-y-6">
                                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 md:gap-6">
                                         <div>
-                                            <label className="block text-xs font-black uppercase tracking-widest text-white/50 mb-2">
+                                            <label className="block text-xs font-black uppercase tracking-widest text-foreground/50 mb-2">
                                                 First Name
                                             </label>
                                             <input
@@ -285,12 +286,12 @@ export default function CheckoutPage() {
                                                 required
                                                 value={formData.firstName}
                                                 onChange={handleChange}
-                                                className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 outline-none focus:border-energy transition-colors text-white placeholder-white/30"
+                                                className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 outline-none focus:border-energy transition-colors text-foreground placeholder-white/30"
                                                 placeholder="John"
                                             />
                                         </div>
                                         <div>
-                                            <label className="block text-xs font-black uppercase tracking-widest text-white/50 mb-2">
+                                            <label className="block text-xs font-black uppercase tracking-widest text-foreground/50 mb-2">
                                                 Last Name
                                             </label>
                                             <input
@@ -299,14 +300,14 @@ export default function CheckoutPage() {
                                                 required
                                                 value={formData.lastName}
                                                 onChange={handleChange}
-                                                className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 outline-none focus:border-energy transition-colors text-white placeholder-white/30"
+                                                className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 outline-none focus:border-energy transition-colors text-foreground placeholder-white/30"
                                                 placeholder="Doe"
                                             />
                                         </div>
                                     </div>
 
                                     <div>
-                                        <label className="block text-xs font-black uppercase tracking-widest text-white/50 mb-2">
+                                        <label className="block text-xs font-black uppercase tracking-widest text-foreground/50 mb-2">
                                             Email
                                         </label>
                                         <input
@@ -315,13 +316,13 @@ export default function CheckoutPage() {
                                             required
                                             value={formData.email}
                                             onChange={handleChange}
-                                            className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 outline-none focus:border-energy transition-colors text-white placeholder-white/30"
+                                            className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 outline-none focus:border-energy transition-colors text-foreground placeholder-white/30"
                                             placeholder="john@example.com"
                                         />
                                     </div>
 
                                     <div>
-                                        <label className="block text-xs font-black uppercase tracking-widest text-white/50 mb-2">
+                                        <label className="block text-xs font-black uppercase tracking-widest text-foreground/50 mb-2">
                                             Address
                                         </label>
                                         <input
@@ -330,14 +331,14 @@ export default function CheckoutPage() {
                                             required
                                             value={formData.address}
                                             onChange={handleChange}
-                                            className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 outline-none focus:border-energy transition-colors text-white placeholder-white/30"
+                                            className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 outline-none focus:border-energy transition-colors text-foreground placeholder-white/30"
                                             placeholder="123 Energy Street"
                                         />
                                     </div>
 
                                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 md:gap-6">
                                         <div>
-                                            <label className="block text-xs font-black uppercase tracking-widest text-white/50 mb-2">
+                                            <label className="block text-xs font-black uppercase tracking-widest text-foreground/50 mb-2">
                                                 City
                                             </label>
                                             <input
@@ -346,12 +347,12 @@ export default function CheckoutPage() {
                                                 required
                                                 value={formData.city}
                                                 onChange={handleChange}
-                                                className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 outline-none focus:border-energy transition-colors text-white placeholder-white/30"
+                                                className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 outline-none focus:border-energy transition-colors text-foreground placeholder-white/30"
                                                 placeholder="New York"
                                             />
                                         </div>
                                         <div>
-                                            <label className="block text-xs font-black uppercase tracking-widest text-white/50 mb-2">
+                                            <label className="block text-xs font-black uppercase tracking-widest text-foreground/50 mb-2">
                                                 ZIP Code
                                             </label>
                                             <input
@@ -360,21 +361,21 @@ export default function CheckoutPage() {
                                                 required
                                                 value={formData.zipCode}
                                                 onChange={handleChange}
-                                                className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 outline-none focus:border-energy transition-colors text-white placeholder-white/30"
+                                                className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 outline-none focus:border-energy transition-colors text-foreground placeholder-white/30"
                                                 placeholder="10001"
                                             />
                                         </div>
                                     </div>
 
                                     <div>
-                                        <label className="block text-xs font-black uppercase tracking-widest text-white/50 mb-2">
+                                        <label className="block text-xs font-black uppercase tracking-widest text-foreground/50 mb-2">
                                             Country
                                         </label>
                                         <select
                                             name="country"
                                             value={formData.country}
                                             onChange={handleChange}
-                                            className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 outline-none focus:border-energy transition-colors text-white"
+                                            className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 outline-none focus:border-energy transition-colors text-foreground"
                                         >
                                             <option value="United States">United States</option>
                                             <option value="Canada">Canada</option>
@@ -384,7 +385,7 @@ export default function CheckoutPage() {
                                     </div>
 
                                     <div className="pt-6 border-t border-white/10">
-                                        <h3 className="text-xl md:text-2xl font-black italic tracking-tighter mb-6 text-white uppercase flex items-center gap-2">
+                                        <h3 className="text-xl md:text-2xl font-display tracking-tight mb-6 text-foreground uppercase flex items-center gap-2">
                                             <Shield className="w-5 h-5 md:w-6 md:h-6 text-energy" />
                                             Payment Method
                                         </h3>
@@ -399,12 +400,12 @@ export default function CheckoutPage() {
                                                     }`}
                                             >
                                                 <div className="flex justify-between items-center">
-                                                    <Truck className={`w-6 h-6 ${formData.paymentMethod === "COD" ? "text-energy" : "text-white/40"}`} />
+                                                    <Truck className={`w-6 h-6 ${formData.paymentMethod === "COD" ? "text-energy" : "text-foreground/40"}`} />
                                                     {formData.paymentMethod === "COD" && <Check className="w-5 h-5 text-energy" />}
                                                 </div>
                                                 <div>
-                                                    <p className="font-bold text-white">Cash on Delivery</p>
-                                                    <p className="text-[10px] text-white/40 font-black uppercase tracking-widest">Pay when you receive</p>
+                                                    <p className="font-bold text-foreground">Cash on Delivery</p>
+                                                    <p className="text-[10px] text-foreground/40 font-black uppercase tracking-widest">Pay when you receive</p>
                                                 </div>
                                             </button>
 
@@ -417,12 +418,12 @@ export default function CheckoutPage() {
                                                     }`}
                                             >
                                                 <div className="flex justify-between items-center">
-                                                    <CreditCard className={`w-6 h-6 ${formData.paymentMethod === "CARD" ? "text-energy" : "text-white/40"}`} />
+                                                    <CreditCard className={`w-6 h-6 ${formData.paymentMethod === "CARD" ? "text-energy" : "text-foreground/40"}`} />
                                                     {formData.paymentMethod === "CARD" && <Check className="w-5 h-5 text-energy" />}
                                                 </div>
                                                 <div>
-                                                    <p className="font-bold text-white">Credit / Debit Card</p>
-                                                    <p className="text-[10px] text-white/40 font-black uppercase tracking-widest">Secure online payment</p>
+                                                    <p className="font-bold text-foreground">Credit / Debit Card</p>
+                                                    <p className="text-[10px] text-foreground/40 font-black uppercase tracking-widest">Secure online payment</p>
                                                 </div>
                                             </button>
                                         </div>
@@ -436,7 +437,7 @@ export default function CheckoutPage() {
                                                     className="space-y-4 overflow-hidden"
                                                 >
                                                     <div>
-                                                        <label className="block text-xs font-black uppercase tracking-widest text-white/50 mb-2">
+                                                        <label className="block text-xs font-black uppercase tracking-widest text-foreground/50 mb-2">
                                                             Card Number
                                                         </label>
                                                         <input
@@ -447,13 +448,13 @@ export default function CheckoutPage() {
                                                             onChange={handleChange}
                                                             maxLength={19}
                                                             placeholder="1234 5678 9012 3456"
-                                                            className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 outline-none focus:border-energy transition-colors text-white placeholder-white/30"
+                                                            className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 outline-none focus:border-energy transition-colors text-foreground placeholder-white/30"
                                                         />
                                                     </div>
 
                                                     <div className="grid grid-cols-2 gap-4 md:gap-6">
                                                         <div>
-                                                            <label className="block text-xs font-black uppercase tracking-widest text-white/50 mb-2">
+                                                            <label className="block text-xs font-black uppercase tracking-widest text-foreground/50 mb-2">
                                                                 Expiry Date
                                                             </label>
                                                             <input
@@ -464,11 +465,11 @@ export default function CheckoutPage() {
                                                                 onChange={handleChange}
                                                                 placeholder="MM/YY"
                                                                 maxLength={5}
-                                                                className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 outline-none focus:border-energy transition-colors text-white placeholder-white/30"
+                                                                className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 outline-none focus:border-energy transition-colors text-foreground placeholder-white/30"
                                                             />
                                                         </div>
                                                         <div>
-                                                            <label className="block text-xs font-black uppercase tracking-widest text-white/50 mb-2">
+                                                            <label className="block text-xs font-black uppercase tracking-widest text-foreground/50 mb-2">
                                                                 CVV
                                                             </label>
                                                             <input
@@ -479,13 +480,13 @@ export default function CheckoutPage() {
                                                                 onChange={handleChange}
                                                                 maxLength={4}
                                                                 placeholder="123"
-                                                                className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 outline-none focus:border-energy transition-colors text-white placeholder-white/30"
+                                                                className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 outline-none focus:border-energy transition-colors text-foreground placeholder-white/30"
                                                             />
                                                         </div>
                                                     </div>
 
                                                     <div className="mt-4">
-                                                        <label className="block text-xs font-black uppercase tracking-widest text-white/50 mb-2">
+                                                        <label className="block text-xs font-black uppercase tracking-widest text-foreground/50 mb-2">
                                                             Cardholder Name
                                                         </label>
                                                         <input
@@ -494,7 +495,7 @@ export default function CheckoutPage() {
                                                             required={formData.paymentMethod === "CARD"}
                                                             value={formData.cardName}
                                                             onChange={handleChange}
-                                                            className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 outline-none focus:border-energy transition-colors text-white placeholder-white/30"
+                                                            className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 outline-none focus:border-energy transition-colors text-foreground placeholder-white/30"
                                                             placeholder="John Doe"
                                                         />
                                                     </div>
@@ -522,7 +523,7 @@ export default function CheckoutPage() {
                                             disabled={isProcessing}
                                             whileHover={{ scale: isProcessing ? 1 : 1.02 }}
                                             whileTap={{ scale: isProcessing ? 1 : 0.98 }}
-                                            className="w-full py-4 md:py-5 bg-energy text-white rounded-full font-black text-base md:text-lg flex items-center justify-center gap-2 shadow-xl shadow-energy/20 disabled:opacity-50 disabled:cursor-not-allowed"
+                                            className="w-full py-4 md:py-5 bg-energy text-[#140B06] rounded-full font-black text-base md:text-lg flex items-center justify-center gap-2 shadow-xl shadow-energy/20 disabled:opacity-50 disabled:cursor-not-allowed"
                                         >
                                             {isProcessing ? (
                                                 <>
@@ -547,8 +548,8 @@ export default function CheckoutPage() {
                             <div className="glass-dark p-4 md:p-6 rounded-[24px] md:rounded-[32px] flex items-center gap-4 text-sm md:text-base">
                                 <Truck className="w-5 h-5 md:w-6 md:h-6 text-energy flex-shrink-0" />
                                 <div>
-                                    <p className="text-white font-bold">Free Shipping</p>
-                                    <p className="text-white/50 text-xs md:text-sm">On all orders over $20</p>
+                                    <p className="text-foreground font-bold">Free Shipping</p>
+                                    <p className="text-foreground/50 text-xs md:text-sm">On all orders over $20</p>
                                 </div>
                             </div>
                         </div>
@@ -561,17 +562,17 @@ export default function CheckoutPage() {
                                 transition={{ delay: 0.2 }}
                                 className="glass-dark p-6 md:p-8 rounded-[32px] md:rounded-[40px] sticky top-24"
                             >
-                                <h2 className="text-2xl md:text-3xl font-black italic tracking-tighter mb-6 text-white uppercase">
+                                <h2 className="text-2xl md:text-3xl font-display tracking-tight mb-6 text-foreground uppercase">
                                     Order Summary
                                 </h2>
 
                                 <div className="space-y-3 mb-6">
                                     {cart.map((item) => (
                                         <div key={item.id} className="flex justify-between items-center text-sm md:text-base">
-                                            <span className="text-white/70">
+                                            <span className="text-foreground/70">
                                                 {item.name} × {item.quantity}
                                             </span>
-                                            <span className="text-white font-bold">
+                                            <span className="text-foreground font-bold">
                                                 {formatPkr(item.price * item.quantity)}
                                             </span>
                                         </div>
@@ -581,7 +582,7 @@ export default function CheckoutPage() {
                                 <div className="h-px bg-white/10 my-4" />
 
                                 <div className="space-y-2 mb-6">
-                                    <div className="flex justify-between text-white/70 text-sm md:text-base">
+                                    <div className="flex justify-between text-foreground/70 text-sm md:text-base">
                                         <span>Subtotal</span>
                                         <span>{formatPkr(total)}</span>
                                     </div>
@@ -593,12 +594,12 @@ export default function CheckoutPage() {
                                         </div>
                                     )}
 
-                                    <div className="flex justify-between text-white/70 text-sm md:text-base">
+                                    <div className="flex justify-between text-foreground/70 text-sm md:text-base">
                                         <span>Shipping</span>
                                         <span className="text-energy">FREE</span>
                                     </div>
                                     <div className="h-px bg-white/10 my-2" />
-                                    <div className="flex justify-between text-white text-lg md:text-xl font-black">
+                                    <div className="flex justify-between text-foreground text-lg md:text-xl font-black">
                                         <span>Total</span>
                                         <span className="text-energy">{formatPkr(finalTotal)}</span>
                                     </div>
@@ -606,7 +607,7 @@ export default function CheckoutPage() {
 
                                 {/* Coupon Input */}
                                 <div className="mt-8 pt-6 border-t border-white/10">
-                                    <label className="block text-xs font-black uppercase tracking-widest text-white/50 mb-3">
+                                    <label className="block text-xs font-black uppercase tracking-widest text-foreground/50 mb-3">
                                         Have a Coupon?
                                     </label>
                                     <div className="flex gap-2">
@@ -615,13 +616,13 @@ export default function CheckoutPage() {
                                             value={couponCode}
                                             onChange={(e) => setCouponCode(e.target.value.toUpperCase())}
                                             placeholder="ENTER CODE"
-                                            className="flex-1 bg-white/5 border border-white/10 rounded-xl px-4 py-2 text-sm outline-none focus:border-energy transition-colors text-white placeholder-white/20"
+                                            className="flex-1 bg-white/5 border border-white/10 rounded-xl px-4 py-2 text-sm outline-none focus:border-energy transition-colors text-foreground placeholder-white/20"
                                         />
                                         <button
                                             type="button"
                                             onClick={handleApplyCoupon}
                                             disabled={isApplyingCoupon || !couponCode}
-                                            className="px-4 py-2 bg-white/10 hover:bg-white/20 text-white rounded-xl text-xs font-black transition-colors disabled:opacity-50"
+                                            className="px-4 py-2 bg-white/10 hover:bg-white/20 text-foreground rounded-xl text-xs font-black transition-colors disabled:opacity-50"
                                         >
                                             {isApplyingCoupon ? "..." : "APPLY"}
                                         </button>

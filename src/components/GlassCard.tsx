@@ -9,6 +9,17 @@ import { cn } from "@/lib/utils";
 import { useCart } from "@/context/CartContext";
 
 // ... imports
+/**
+ * Fixed burst offsets, spread evenly round a circle.
+ *
+ * Previously Math.random() inside the render, which gave framer-motion a new
+ * target on every re-render and made the burst jump.
+ */
+const BURST = Array.from({ length: 5 }, (_, i) => {
+    const angle = (i / 5) * Math.PI * 2;
+    return { x: Math.cos(angle) * 90, y: Math.sin(angle) * 90 };
+});
+
 interface Product {
     id: string | number;
     name: string;
@@ -95,7 +106,7 @@ export const GlassCard = ({ product }: { product: Product }) => {
                             product.color?.startsWith('bg-') ? product.color : `bg-[${product.color}]`
                         )} />
                         {isOutOfStock ? (
-                            <span className="text-[10px] bg-red-500 text-white px-2 py-1 rounded-full font-bold">
+                            <span className="text-[10px] bg-red-500 text-foreground px-2 py-1 rounded-full font-bold">
                                 OUT OF STOCK
                             </span>
                         ) : isLowStock ? (
@@ -103,7 +114,7 @@ export const GlassCard = ({ product }: { product: Product }) => {
                                 LOW STOCK: {product.inventory}
                             </span>
                         ) : (
-                            <span className="text-[10px] bg-green-500 text-white px-2 py-1 rounded-full font-bold">
+                            <span className="text-[10px] bg-green-500 text-foreground px-2 py-1 rounded-full font-bold">
                                 IN STOCK: {product.inventory}
                             </span>
                         )}
@@ -120,14 +131,14 @@ export const GlassCard = ({ product }: { product: Product }) => {
                         sizes="(max-width: 768px) 100vw, 33vw"
                     />
                     {/* Flavor Explosion Dots */}
-                    {isHovered && !isOutOfStock && [1, 2, 3, 4, 5].map((i) => (
+                    {isHovered && !isOutOfStock && BURST.map((dot, i) => (
                         <motion.div
                             key={i}
                             initial={{ scale: 0, x: 0, y: 0 }}
                             animate={{
                                 scale: [0, 1.5, 0],
-                                x: (Math.random() - 0.5) * 200,
-                                y: (Math.random() - 0.5) * 200,
+                                x: dot.x,
+                                y: dot.y,
                             }}
                             transition={{ duration: 0.8, repeat: Infinity, delay: i * 0.1 }}
                             className={cn("absolute w-4 h-4 rounded-full blur-sm",
@@ -138,7 +149,7 @@ export const GlassCard = ({ product }: { product: Product }) => {
                 </div>
 
                 <div className="text-center">
-                    <h3 className="text-2xl font-black italic mb-2 tracking-tight">
+                    <h3 className="text-2xl font-display mb-2 tracking-tight">
                         {product.name}
                     </h3>
                     <p className="text-energy font-bold text-xl">{displayPrice}</p>

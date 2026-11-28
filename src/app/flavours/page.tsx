@@ -194,7 +194,7 @@ export default function FlavoursPage() {
                             <motion.p
                                 initial={{ opacity: 0, y: 10 }}
                                 animate={{ opacity: 1, y: 0 }}
-                                className="text-white/60 font-bold text-lg"
+                                className="text-foreground/60 font-bold text-lg"
                             >
                                 Loading Flavors...
                             </motion.p>
@@ -219,16 +219,16 @@ export default function FlavoursPage() {
                         className="text-center mb-8 md:mb-12 lg:mb-16"
                     >
                         <motion.div
-                            className="inline-flex items-center gap-2 px-3 md:px-4 py-1.5 md:py-2 rounded-full glass mb-4 md:mb-6 text-[10px] md:text-xs font-bold uppercase tracking-widest text-white shadow-xl"
+                            className="inline-flex items-center gap-2 px-3 md:px-4 py-1.5 md:py-2 rounded-full glass mb-4 md:mb-6 text-[10px] md:text-xs font-bold uppercase tracking-widest text-foreground shadow-xl"
                         >
                             <Sparkles className="w-3 h-3 md:w-4 md:h-4 text-energy" />
                             Energy Flavours
                         </motion.div>
-                        <h1 className="text-3xl sm:text-4xl md:text-6xl lg:text-8xl xl:text-[10rem] font-black italic tracking-tighter mb-4 md:mb-6 uppercase leading-[0.85] text-white">
+                        <h1 className="text-3xl sm:text-4xl md:text-6xl lg:text-8xl xl:text-[10rem] font-display tracking-tight mb-4 md:mb-6 uppercase leading-[0.85] text-foreground">
                             {getSetting("FLAVOURS_TITLE", "EXPLORE")} <br className="sm:hidden" />
                             <span className="text-energy">{getSetting("FLAVOURS_SUBTITLE", "ENERGY FLAVORS")}</span>
                         </h1>
-                        <p className="text-sm md:text-base lg:text-lg xl:text-xl text-white/50 max-w-2xl mx-auto font-medium px-4">
+                        <p className="text-sm md:text-base lg:text-lg xl:text-xl text-foreground/50 max-w-2xl mx-auto font-medium px-4">
                             {getSetting("FLAVOURS_DESC", "Each flavor delivers maximum energy boost. Discover premium energy drinks with explosive flavors.")}
                         </p>
                     </motion.div>
@@ -263,7 +263,7 @@ export default function FlavoursPage() {
                                         onLoad={() => handleImageLoad(flavor.image)}
                                     />
                                 </div>
-                                <span className="text-[10px] sm:text-xs md:text-sm font-black uppercase tracking-widest text-white text-center px-1">
+                                <span className="text-[10px] sm:text-xs md:text-sm font-display uppercase tracking-widest text-foreground text-center px-1">
                                     {flavor.name}
                                 </span>
                                 {selectedFlavor.id === flavor.id && (
@@ -346,8 +346,8 @@ export default function FlavoursPage() {
                                         transition={{ duration: 3, repeat: Infinity }}
                                         className="absolute -top-6 -right-6 w-20 h-20 bg-energy rounded-full shadow-2xl flex flex-col items-center justify-center z-30 border-4 border-white/20"
                                     >
-                                        <Zap className="text-white w-8 h-8 mb-1" />
-                                        <span className="text-[8px] font-black uppercase text-white tracking-widest">Energy</span>
+                                        <Zap className="text-foreground w-8 h-8 mb-1" />
+                                        <span className="text-[8px] font-display uppercase text-foreground tracking-widest">Energy</span>
                                     </motion.div>
                                 </div>
                             </motion.div>
@@ -367,7 +367,7 @@ export default function FlavoursPage() {
                                         initial={{ opacity: 0, x: -20 }}
                                         animate={{ opacity: 1, x: 0 }}
                                         transition={{ delay: 0.4 }}
-                                        className="text-3xl sm:text-4xl md:text-5xl lg:text-7xl xl:text-8xl font-black italic tracking-tighter mb-4 md:mb-6 uppercase text-white"
+                                        className="text-3xl sm:text-4xl md:text-5xl lg:text-7xl xl:text-8xl font-display tracking-tight mb-4 md:mb-6 uppercase text-foreground"
                                     >
                                         {selectedFlavor.fullName}
                                     </motion.h2>
@@ -375,7 +375,7 @@ export default function FlavoursPage() {
                                         initial={{ opacity: 0, x: -20 }}
                                         animate={{ opacity: 1, x: 0 }}
                                         transition={{ delay: 0.5 }}
-                                        className="text-base md:text-lg lg:text-xl text-white/70 font-medium leading-relaxed"
+                                        className="text-base md:text-lg lg:text-xl text-foreground/70 font-medium leading-relaxed"
                                     >
                                         {selectedFlavor.description}
                                     </motion.p>
@@ -391,17 +391,17 @@ export default function FlavoursPage() {
                                     <div className="glass p-4 md:p-6 rounded-xl md:rounded-2xl text-center border border-white/10">
                                         <Zap className="text-energy w-5 h-5 md:w-6 md:h-6 mx-auto mb-1 md:mb-2" />
                                         <span className="font-black text-xl md:text-2xl lg:text-3xl block mb-1">{selectedFlavor.caffeine}MG</span>
-                                        <span className="text-[10px] md:text-xs uppercase font-bold text-white/50 tracking-wider">Caffeine</span>
+                                        <span className="text-[10px] md:text-xs uppercase font-bold text-foreground/50 tracking-wider">Caffeine</span>
                                     </div>
                                     <div className="glass p-4 md:p-6 rounded-xl md:rounded-2xl text-center border border-white/10">
-                                        <Droplets className="text-blue-400 w-5 h-5 md:w-6 md:h-6 mx-auto mb-1 md:mb-2" />
+                                        <Droplets className="text-mint w-5 h-5 md:w-6 md:h-6 mx-auto mb-1 md:mb-2" />
                                         <span className="font-black text-xl md:text-2xl lg:text-3xl block mb-1">{selectedFlavor.calories}</span>
-                                        <span className="text-[10px] md:text-xs uppercase font-bold text-white/50 tracking-wider">Calories</span>
+                                        <span className="text-[10px] md:text-xs uppercase font-bold text-foreground/50 tracking-wider">Calories</span>
                                     </div>
                                     <div className="glass p-4 md:p-6 rounded-xl md:rounded-2xl text-center border border-white/10">
-                                        <Wind className="text-green-400 w-5 h-5 md:w-6 md:h-6 mx-auto mb-1 md:mb-2" />
+                                        <Wind className="text-vanilla w-5 h-5 md:w-6 md:h-6 mx-auto mb-1 md:mb-2" />
                                         <span className="font-black text-xl md:text-2xl lg:text-3xl block mb-1">{selectedFlavor.sugar}G</span>
-                                        <span className="text-[10px] md:text-xs uppercase font-bold text-white/50 tracking-wider">Sugar</span>
+                                        <span className="text-[10px] md:text-xs uppercase font-bold text-foreground/50 tracking-wider">Sugar</span>
                                     </div>
                                 </motion.div>
 
@@ -413,7 +413,7 @@ export default function FlavoursPage() {
                                     className="glass p-6 rounded-2xl border border-white/10"
                                 >
                                     <div className="flex justify-between items-center mb-3">
-                                        <span className="text-sm font-bold uppercase tracking-wider text-white/70">Intensity</span>
+                                        <span className="text-sm font-bold uppercase tracking-wider text-foreground/70">Intensity</span>
                                         <span className="font-black text-xl">{selectedFlavor.intensity}/10</span>
                                     </div>
                                     <div className="h-3 bg-black/20 rounded-full overflow-hidden">
@@ -434,7 +434,7 @@ export default function FlavoursPage() {
                                     transition={{ delay: 0.8 }}
                                     className="glass p-6 rounded-2xl border border-white/10"
                                 >
-                                    <h3 className="text-sm font-black uppercase tracking-wider mb-4 text-white/70">Key Ingredients</h3>
+                                    <h3 className="text-sm font-display uppercase tracking-wider mb-4 text-foreground/70">Key Ingredients</h3>
                                     <div className="grid grid-cols-2 gap-3">
                                         {selectedFlavor.ingredients.map((ingredient, idx) => (
                                             <motion.div
@@ -448,7 +448,7 @@ export default function FlavoursPage() {
                                                     className="w-2 h-2 rounded-full"
                                                     style={{ backgroundColor: selectedFlavor.color }}
                                                 />
-                                                <span className="text-sm font-medium text-white/60">{ingredient}</span>
+                                                <span className="text-sm font-medium text-foreground/60">{ingredient}</span>
                                             </motion.div>
                                         ))}
                                     </div>
@@ -513,10 +513,10 @@ export default function FlavoursPage() {
                         viewport={{ once: true }}
                         className="text-center mb-16"
                     >
-                        <h2 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl xl:text-7xl font-black italic tracking-tighter mb-3 md:mb-4 uppercase text-white">
+                        <h2 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl xl:text-7xl font-display tracking-tight mb-3 md:mb-4 uppercase text-foreground">
                             COMPARE <span className="text-energy">FLAVORS</span>
                         </h2>
-                        <p className="text-sm md:text-base lg:text-lg text-white/50 max-w-xl mx-auto px-4">
+                        <p className="text-sm md:text-base lg:text-lg text-foreground/50 max-w-xl mx-auto px-4">
                             Find your perfect energy match with our comprehensive comparison
                         </p>
                     </motion.div>
@@ -532,11 +532,11 @@ export default function FlavoursPage() {
                             <table className="w-full">
                                 <thead>
                                     <tr className="border-b border-white/10">
-                                        <th className="text-left py-4 px-4 text-xs font-black uppercase tracking-widest text-white/50">Flavor</th>
-                                        <th className="text-center py-4 px-4 text-xs font-black uppercase tracking-widest text-white/50">Caffeine</th>
-                                        <th className="text-center py-4 px-4 text-xs font-black uppercase tracking-widest text-white/50">Calories</th>
-                                        <th className="text-center py-4 px-4 text-xs font-black uppercase tracking-widest text-white/50">Sugar</th>
-                                        <th className="text-center py-4 px-4 text-xs font-black uppercase tracking-widest text-white/50">Intensity</th>
+                                        <th className="text-left py-4 px-4 text-xs font-display uppercase tracking-widest text-foreground/50">Flavor</th>
+                                        <th className="text-center py-4 px-4 text-xs font-display uppercase tracking-widest text-foreground/50">Caffeine</th>
+                                        <th className="text-center py-4 px-4 text-xs font-display uppercase tracking-widest text-foreground/50">Calories</th>
+                                        <th className="text-center py-4 px-4 text-xs font-display uppercase tracking-widest text-foreground/50">Sugar</th>
+                                        <th className="text-center py-4 px-4 text-xs font-display uppercase tracking-widest text-foreground/50">Intensity</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -559,12 +559,12 @@ export default function FlavoursPage() {
                                                         className="w-12 h-12 rounded-xl flex-shrink-0"
                                                         style={{ backgroundColor: flavor.color }}
                                                     />
-                                                    <span className="font-black text-white">{flavor.name}</span>
+                                                    <span className="font-black text-foreground">{flavor.name}</span>
                                                 </div>
                                             </td>
-                                            <td className="text-center py-6 px-4 font-black text-white">{flavor.caffeine}MG</td>
-                                            <td className="text-center py-6 px-4 font-black text-white">{flavor.calories}</td>
-                                            <td className="text-center py-6 px-4 font-black text-white">{flavor.sugar}G</td>
+                                            <td className="text-center py-6 px-4 font-black text-foreground">{flavor.caffeine}MG</td>
+                                            <td className="text-center py-6 px-4 font-black text-foreground">{flavor.calories}</td>
+                                            <td className="text-center py-6 px-4 font-black text-foreground">{flavor.sugar}G</td>
                                             <td className="text-center py-6 px-4">
                                                 <div className="flex items-center justify-center gap-2">
                                                     <div className="w-20 h-2 bg-black/20 rounded-full overflow-hidden">
@@ -576,7 +576,7 @@ export default function FlavoursPage() {
                                                             }}
                                                         />
                                                     </div>
-                                                    <span className="font-black text-white text-sm">{flavor.intensity}/10</span>
+                                                    <span className="font-black text-foreground text-sm">{flavor.intensity}/10</span>
                                                 </div>
                                             </td>
                                         </motion.tr>

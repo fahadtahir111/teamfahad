@@ -28,6 +28,12 @@ export interface SceneDescriptor {
   };
 }
 
+const homeScene: SceneDescriptor = {
+  Component: lazy(() => import("@/components/r3f/scenes/HomeScene")),
+  interactive: true,
+  camera: { position: [0, 0.55, 6.4], fov: 42 },
+};
+
 const flavoursScene: SceneDescriptor = {
   Component: lazy(() => import("@/components/r3f/scenes/FlavourWorldScene")),
   interactive: true,
@@ -36,6 +42,7 @@ const flavoursScene: SceneDescriptor = {
 
 /** Exact-match route table. Keys are pathnames. */
 const ROUTE_SCENES: Record<string, SceneDescriptor> = {
+  "/": homeScene,
   "/flavours": flavoursScene,
 };
 

@@ -55,10 +55,10 @@ export default function SignupPage() {
             >
                 <div className="text-center mb-10">
                     <Link href="/" className="text-4xl font-black tracking-tighter inline-block mb-4">
-                        BUBBLOE<span className="text-energy italic">.DRNK</span>
+                        BUBBLOE<span className="text-energy">.DRNK</span>
                     </Link>
-                    <h1 className="text-2xl font-black italic">CREATE <span className="text-energy">ACCOUNT</span></h1>
-                    <p className="text-white/40 mt-2">Join the elite energy revolution.</p>
+                    <h1 className="text-2xl font-display">CREATE <span className="text-energy">ACCOUNT</span></h1>
+                    <p className="text-foreground/40 mt-2">Join the elite energy revolution.</p>
                 </div>
 
                 <div className="bg-[#0a0a0a] border border-white/10 p-8 rounded-[32px] shadow-2xl">
@@ -70,7 +70,7 @@ export default function SignupPage() {
                         )}
 
                         <div className="space-y-2">
-                            <label className="text-xs font-black uppercase tracking-widest text-white/40 ml-1">Full Name</label>
+                            <label className="text-xs font-black uppercase tracking-widest text-foreground/40 ml-1">Full Name</label>
                             <input
                                 required
                                 value={formData.name}
@@ -81,7 +81,7 @@ export default function SignupPage() {
                         </div>
 
                         <div className="space-y-2">
-                            <label className="text-xs font-black uppercase tracking-widest text-white/40 ml-1">Email Address</label>
+                            <label className="text-xs font-black uppercase tracking-widest text-foreground/40 ml-1">Email Address</label>
                             <input
                                 required
                                 type="email"
@@ -93,7 +93,7 @@ export default function SignupPage() {
                         </div>
 
                         <div className="space-y-2">
-                            <label className="text-xs font-black uppercase tracking-widest text-white/40 ml-1">Password</label>
+                            <label className="text-xs font-black uppercase tracking-widest text-foreground/40 ml-1">Password</label>
                             <input
                                 required
                                 type="password"
@@ -118,7 +118,7 @@ export default function SignupPage() {
                     </form>
 
                     <div className="mt-8 pt-8 border-t border-white/5 text-center">
-                        <p className="text-white/40 text-sm">
+                        <p className="text-foreground/40 text-sm">
                             Already have an account?{" "}
                             <Link href="/login" className="text-energy font-bold hover:underline">
                                 Sign In

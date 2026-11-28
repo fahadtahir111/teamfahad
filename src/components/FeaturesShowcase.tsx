@@ -14,31 +14,31 @@ const features = [
         desc: "Maximum energy boost for peak performance",
         color: "text-energy",
         bgColor: "bg-energy/10",
-        borderColor: "border-energy/30"
+        borderColor: "border-energy/25"
     },
     {
         icon: <Droplets className="w-8 h-8" />,
         title: "Zero Sugar",
         desc: "Clean energy without the crash",
-        color: "text-blue-400",
-        bgColor: "bg-blue-400/10",
-        borderColor: "border-blue-400/30"
+        color: "text-mint",
+        bgColor: "bg-mint/10",
+        borderColor: "border-mint/25"
     },
     {
         icon: <Wind className="w-8 h-8" />,
         title: "Natural Flavors",
         desc: "Premium ingredients, no artificial preservatives",
-        color: "text-green-400",
-        bgColor: "bg-green-400/10",
-        borderColor: "border-green-400/30"
+        color: "text-vanilla",
+        bgColor: "bg-vanilla/10",
+        borderColor: "border-vanilla/25"
     },
     {
         icon: <Shield className="w-8 h-8" />,
         title: "B-Vitamins",
         desc: "Essential nutrients for sustained energy",
-        color: "text-purple-400",
-        bgColor: "bg-purple-400/10",
-        borderColor: "border-purple-400/30"
+        color: "text-berry",
+        bgColor: "bg-berry/10",
+        borderColor: "border-berry/25"
     }
 ];
 
@@ -76,15 +76,15 @@ export const FeaturesShowcase = () => {
                         initial={{ opacity: 0, scale: 0.9 }}
                         whileInView={{ opacity: 1, scale: 1 }}
                         viewport={{ once: true }}
-                        className="inline-flex items-center gap-2 px-4 py-2 rounded-full glass mb-6 text-xs font-bold uppercase tracking-widest text-white"
+                        className="inline-flex items-center gap-2 px-4 py-2 rounded-full glass mb-6 text-xs font-bold uppercase tracking-widest text-foreground"
                     >
                         <TrendingUp className="w-4 h-4 text-energy" />
                         Why Choose Bubbloe
                     </motion.div>
-                    <h2 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-black italic tracking-tighter mb-4 md:mb-6 uppercase text-white">
+                    <h2 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-display tracking-tight mb-4 md:mb-6 uppercase text-foreground">
                         PREMIUM <span className="text-energy">PERFORMANCE</span>
                     </h2>
-                    <p className="text-white/60 font-medium max-w-2xl mx-auto text-sm md:text-base lg:text-lg">
+                    <p className="text-foreground/60 font-medium max-w-2xl mx-auto text-sm md:text-base lg:text-lg">
                         Engineered for maximum energy boost with natural ingredients. Experience the difference.
                     </p>
                 </motion.div>
@@ -111,10 +111,10 @@ export const FeaturesShowcase = () => {
                             <div className={`relative z-10 w-16 h-16 ${feature.bgColor} rounded-2xl flex items-center justify-center ${feature.color} mb-4 md:mb-6 group-hover:scale-110 transition-transform duration-500`}>
                                 {feature.icon}
                             </div>
-                            <h3 className="text-xl md:text-2xl font-black italic text-white mb-2 md:mb-3 uppercase tracking-tighter relative z-10">
+                            <h3 className="text-xl md:text-2xl font-display text-foreground mb-2 md:mb-3 uppercase tracking-tighter relative z-10">
                                 {feature.title}
                             </h3>
-                            <p className="text-white/60 text-sm md:text-base leading-relaxed relative z-10">
+                            <p className="text-foreground/60 text-sm md:text-base leading-relaxed relative z-10">
                                 {feature.desc}
                             </p>
                         </motion.div>
@@ -142,10 +142,10 @@ export const FeaturesShowcase = () => {
                                 <div className="inline-flex items-center justify-center w-16 h-16 bg-energy/10 rounded-full mb-4 text-energy">
                                     {stat.icon}
                                 </div>
-                                <div className="text-3xl md:text-4xl lg:text-5xl font-black text-white mb-2">
+                                <div className="text-3xl md:text-4xl lg:text-5xl font-black text-foreground mb-2">
                                     {stat.value}
                                 </div>
-                                <div className="text-xs md:text-sm font-bold uppercase tracking-widest text-white/50">
+                                <div className="text-xs md:text-sm font-bold uppercase tracking-widest text-foreground/50">
                                     {stat.label}
                                 </div>
                             </motion.div>
@@ -164,7 +164,7 @@ export const FeaturesShowcase = () => {
                     <Magnetic>
                         <Link
                             href="/shop"
-                            className="inline-flex items-center gap-3 px-8 py-4 md:px-12 md:py-6 bg-energy text-white rounded-full font-black text-base md:text-lg lg:text-xl hover:scale-105 transition-transform shadow-xl shadow-energy/20"
+                            className="inline-flex items-center gap-3 px-8 py-4 md:px-12 md:py-6 bg-energy text-[#140B06] rounded-full font-black text-base md:text-lg lg:text-xl hover:scale-105 transition-transform shadow-xl shadow-energy/20"
                         >
                             EXPLORE PRODUCTS
                             <ArrowRight className="w-5 h-5 md:w-6 md:h-6" />

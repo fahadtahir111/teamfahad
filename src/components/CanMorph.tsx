@@ -35,7 +35,7 @@ export const CanMorph = () => {
 
                 <motion.h2
                     style={{ opacity: useTransform(scrollYProgress, [0, 0.5, 1], [0.05, 0.1, 0.05]) }}
-                    className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-[20vw] font-black italic text-white select-none uppercase tracking-tighter"
+                    className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-[20vw] font-display text-foreground select-none uppercase tracking-tighter"
                 >
                     EVOLVE
                 </motion.h2>
@@ -71,7 +71,7 @@ export const CanMorph = () => {
                     >
                         <div className="absolute top-8 left-8 md:top-10 md:left-10 flex flex-col gap-1 items-start">
                             <span className="text-energy font-black text-[9px] md:text-[10px] tracking-[0.4em] uppercase drop-shadow-[0_0_8px_rgba(255,69,0,0.4)]">Phase 01</span>
-                            <h3 className="text-2xl md:text-3xl font-black italic text-white uppercase tracking-tighter">THE SPARK</h3>
+                            <h3 className="text-2xl md:text-3xl font-display text-foreground uppercase tracking-tighter">THE SPARK</h3>
                         </div>
 
                         <div className="relative w-full h-[250px] md:h-[450px]">
@@ -96,9 +96,9 @@ export const CanMorph = () => {
                                 <div key={i} className="flex flex-col gap-1 border-l border-white/10 pl-3">
                                     <div className="flex items-center gap-1.5 md:gap-2 text-energy">
                                         {s.icon}
-                                        <span className="text-[9px] md:text-[10px] font-black uppercase tracking-widest">{s.label}</span>
+                                        <span className="text-[9px] md:text-[10px] font-display uppercase tracking-widest">{s.label}</span>
                                     </div>
-                                    <span className="text-[10px] md:text-xs font-medium text-white/60">{s.value}</span>
+                                    <span className="text-[10px] md:text-xs font-medium text-foreground/60">{s.value}</span>
                                 </div>
                             ))}
                         </div>
@@ -118,7 +118,7 @@ export const CanMorph = () => {
 
                         <div className="absolute top-8 left-8 md:top-10 md:left-10 flex flex-col gap-1 items-start">
                             <span className="text-energy font-black text-[9px] md:text-[10px] tracking-[0.4em] uppercase drop-shadow-[0_0_8px_rgba(255,69,0,0.4)]">Phase 02</span>
-                            <h3 className="text-2xl md:text-3xl font-black italic text-white uppercase tracking-tighter">THE SURGE</h3>
+                            <h3 className="text-2xl md:text-3xl font-display text-foreground uppercase tracking-tighter">THE SURGE</h3>
                         </div>
 
                         <div className="relative w-full h-[250px] md:h-[450px]">
@@ -143,9 +143,9 @@ export const CanMorph = () => {
                                 <div key={i} className="flex flex-col gap-1 border-l border-energy/40 pl-3">
                                     <div className="flex items-center gap-1.5 md:gap-2 text-energy">
                                         {s.icon}
-                                        <span className="text-[9px] md:text-[10px] font-black uppercase tracking-widest">{s.label}</span>
+                                        <span className="text-[9px] md:text-[10px] font-display uppercase tracking-widest">{s.label}</span>
                                     </div>
-                                    <span className="text-[10px] md:text-xs font-black text-white">{s.value} MAX</span>
+                                    <span className="text-[10px] md:text-xs font-black text-foreground">{s.value} MAX</span>
                                 </div>
                             ))}
                         </div>
@@ -153,7 +153,7 @@ export const CanMorph = () => {
                 </div>
 
                 <div className="absolute bottom-20 flex flex-col items-center gap-4">
-                    <span className="text-[10px] font-black uppercase text-energy tracking-[0.5em] animate-pulse">Evolution Link Active</span>
+                    <span className="text-[10px] font-display uppercase text-energy tracking-[0.5em] animate-pulse">Evolution Link Active</span>
                     <div className="flex gap-2">
                         <div className={cn("w-12 h-1 rounded-full transition-colors", scrollYProgress.get() < 0.5 ? "bg-energy" : "bg-white/10")} />
                         <div className={cn("w-12 h-1 rounded-full transition-colors", scrollYProgress.get() >= 0.5 ? "bg-energy" : "bg-white/10")} />

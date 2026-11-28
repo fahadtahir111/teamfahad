@@ -12,13 +12,14 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { useSession } from "next-auth/react";
+import type { OrderLine } from "@/lib/types";
 
 interface Order {
     id: string;
     totalAmount: string;
     status: string;
     createdAt: string;
-    items: any[];
+    items: OrderLine[];
 }
 
 export default function UserOrdersPage() {
@@ -52,9 +53,9 @@ export default function UserOrdersPage() {
 
     if (!session) {
         return (
-            <div className="min-h-screen bg-[#050505] flex items-center justify-center p-6 text-white">
+            <div className="min-h-screen bg-[#050505] flex items-center justify-center p-6 text-foreground">
                 <div className="text-center space-y-6">
-                    <h1 className="text-4xl font-black italic">PLEASE <span className="text-energy">SIGN IN</span></h1>
+                    <h1 className="text-4xl font-display">PLEASE <span className="text-energy">SIGN IN</span></h1>
                     <Link href="/login" className="inline-block bg-energy text-black font-black px-8 py-4 rounded-2xl">
                         LOGIN TO VIEW ORDERS
                     </Link>
@@ -64,11 +65,11 @@ export default function UserOrdersPage() {
     }
 
     return (
-        <div className="min-h-screen bg-[#050505] pt-32 pb-20 px-6 text-white">
+        <div className="min-h-screen bg-[#050505] pt-32 pb-20 px-6 text-foreground">
             <div className="max-w-4xl mx-auto space-y-12">
                 <header>
-                    <h1 className="text-5xl font-black tracking-tight">MY <span className="text-energy italic">PURCHASES</span></h1>
-                    <p className="text-white/40 mt-2 font-medium">History of your energy drink missions.</p>
+                    <h1 className="text-5xl font-black tracking-tight">MY <span className="text-energy">PURCHASES</span></h1>
+                    <p className="text-foreground/40 mt-2 font-medium">History of your energy drink missions.</p>
                 </header>
 
                 <div className="space-y-6">
@@ -83,7 +84,7 @@ export default function UserOrdersPage() {
                     ) : orders.length === 0 ? (
                         <div className="bg-[#0a0a0a] border border-white/5 p-12 rounded-[32px] text-center space-y-6">
                             <div className="w-20 h-20 bg-white/5 rounded-full flex items-center justify-center mx-auto">
-                                <Package size={40} className="text-white/20" />
+                                <Package size={40} className="text-foreground/20" />
                             </div>
                             <h3 className="text-2xl font-bold">No orders found</h3>
                             <Link href="/shop" className="text-energy font-black inline-flex items-center gap-2 hover:gap-4 transition-all">
@@ -108,10 +109,10 @@ export default function UserOrdersPage() {
                                                 {order.status}
                                             </span>
                                         </div>
-                                        <p className="text-white/40 text-sm">{new Date(order.createdAt).toLocaleDateString()} • {order.items.length} Items</p>
+                                        <p className="text-foreground/40 text-sm">{new Date(order.createdAt).toLocaleDateString()} • {order.items.length} Items</p>
                                     </div>
                                     <div className="text-right">
-                                        <p className="text-xs text-white/40 font-black uppercase tracking-widest mb-1">Total</p>
+                                        <p className="text-xs text-foreground/40 font-black uppercase tracking-widest mb-1">Total</p>
                                         <p className="text-3xl font-black">Rs {Number(order.totalAmount).toLocaleString()}</p>
                                     </div>
                                 </div>

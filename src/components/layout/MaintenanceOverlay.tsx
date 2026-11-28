@@ -35,7 +35,7 @@ export const MaintenanceOverlay = ({ message, socialLinks }: MaintenanceOverlayP
                 </motion.div>
 
                 <div className="space-y-4">
-                    <h1 className="text-6xl font-black tracking-tighter italic">
+                    <h1 className="text-6xl font-display tracking-tighter ">
                         SYSTEMS <span className="text-energy">UPGRADING</span>
                     </h1>
                     <p className="text-white/40 font-bold uppercase tracking-[0.2em] text-sm">
