@@ -1,160 +1,182 @@
 "use client";
 
+/**
+ * Contact.
+ *
+ * Redesigned shell around the same working form: still a POST to
+ * /api/contact with { name, email, message } and the same four states, so
+ * nothing about the submission path changes.
+ */
+
 import React, { useState } from "react";
-import { motion, useMotionValue, useSpring, useTransform } from "framer-motion";
-import { Send, Mail, Phone, MapPin } from "lucide-react";
+import { AlertCircle, Check, Loader2, Mail, MapPin, Phone, Send } from "lucide-react";
+import { Backdrop } from "@/components/ui/Backdrop";
+import { Reveal } from "@/components/ui/Reveal";
+import { Section } from "@/components/ui/Section";
+import { SectionHeading } from "@/components/ui/SectionHeading";
 import { useSettings } from "@/context/SettingsContext";
+import { apiErrorMessage } from "@/lib/types";
+
+type FormState = "idle" | "submitting" | "success" | "error";
+
+const FIELD =
+  "w-full rounded-xl border border-line bg-surface-1 px-4 py-3.5 text-sm text-foreground placeholder:text-faint transition-colors duration-200 focus:border-energy focus:outline-none";
 
 export default function ContactPage() {
-    const [formState, setFormState] = useState<"idle" | "submitting" | "success" | "error">("idle");
-    const [form, setForm] = useState({ name: "", email: "", message: "" });
-    const { getSetting } = useSettings();
+  const { getSetting } = useSettings();
+  const [state, setState] = useState<FormState>("idle");
+  const [error, setError] = useState("");
+  const [form, setForm] = useState({ name: "", email: "", message: "" });
 
-    // Mouse move effect for the form container
-    const x = useMotionValue(0);
-    const y = useMotionValue(0);
-    const mouseX = useSpring(x);
-    const mouseY = useSpring(y);
+  const update =
+    (key: keyof typeof form) =>
+    (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
+      setForm((prev) => ({ ...prev, [key]: e.target.value }));
 
-    const rotateX = useTransform(mouseY, [-0.5, 0.5], ["5deg", "-5deg"]);
-    const rotateY = useTransform(mouseX, [-0.5, 0.5], ["-5deg", "5deg"]);
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setState("submitting");
+    setError("");
+    try {
+      const res = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(form),
+      });
+      if (!res.ok) throw new Error("Could not send your message");
+      setState("success");
+      setForm({ name: "", email: "", message: "" });
+    } catch (err) {
+      setError(apiErrorMessage(err, "Could not send your message"));
+      setState("error");
+    }
+  };
 
-    const handleMouseMove = (e: React.MouseEvent) => {
-        const rect = e.currentTarget.getBoundingClientRect();
-        const xPct = (e.clientX - rect.left) / rect.width - 0.5;
-        const yPct = (e.clientY - rect.top) / rect.height - 0.5;
-        x.set(xPct);
-        y.set(yPct);
-    };
+  const details = [
+    { icon: Mail, label: "Email", value: getSetting("CONTACT_EMAIL", "hello@bubbloe.com") },
+    { icon: Phone, label: "Phone", value: getSetting("CONTACT_PHONE", "") },
+    { icon: MapPin, label: "Where", value: getSetting("LOCATION", "Pakistan") },
+  ].filter((d) => d.value);
 
-    const handleMouseLeave = () => {
-        x.set(0);
-        y.set(0);
-    };
+  return (
+    <div className="relative">
+      <Backdrop tint="#98FFED" />
 
-    const handleSubmit = async (e: React.FormEvent) => {
-        e.preventDefault();
-        setFormState("submitting");
-        try {
-            const res = await fetch("/api/contact", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify(form),
-            });
-            if (!res.ok) throw new Error("Failed");
-            setFormState("success");
-            setForm({ name: "", email: "", message: "" });
-        } catch {
-            setFormState("error");
-        }
-    };
+      <Section width="wide" space="lg" className="pt-32 md:pt-40">
+        <Reveal>
+          <SectionHeading
+            eyebrow="Contact"
+            title="Say something"
+            lead="Stockist enquiries, feedback on a flavour, or something else entirely — it all reaches the same inbox."
+          />
+        </Reveal>
 
-    return (
-        <div className="min-h-screen bg-background pt-24 md:pt-32 pb-12 md:pb-20 px-4 md:px-6 flex items-center justify-center overflow-hidden">
-            {/* Background Glows */}
-            <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-energy/10 rounded-full blur-[120px]" />
-            <div className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-mint/10 rounded-full blur-[120px]" />
-
-            <motion.div
-                initial={{ opacity: 0, scale: 0.95 }}
-                animate={{ opacity: 1, scale: 1 }}
-                transition={{ duration: 0.6 }}
-                onMouseMove={handleMouseMove}
-                onMouseLeave={handleMouseLeave}
-                style={{ rotateX, rotateY, transformStyle: "preserve-3d" }}
-                className="relative z-10 w-full max-w-2xl glass p-6 md:p-8 lg:p-12 rounded-[32px] md:rounded-[40px] shadow-2xl"
-            >
-                <header className="mb-10 text-center">
-                    <h1 className="text-2xl sm:text-3xl md:text-5xl lg:text-6xl font-display tracking-tight mb-3 md:mb-4 text-foreground">
-                        GET IN <span className="text-energy uppercase">TOUCH</span>
-                    </h1>
-                    <p className="text-foreground/60 font-medium text-sm md:text-base">
-                        Have questions about our energy drinks? We&apos;re here to help you power up your day.
+        <div className="mt-16 grid gap-10 lg:grid-cols-[1fr_1.15fr] lg:gap-16">
+          {/* Details */}
+          <div className="space-y-3">
+            {details.map((detail, i) => (
+              <Reveal key={detail.label} delay={i * 0.07}>
+                <div className="card flex items-start gap-4 p-5">
+                  <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-line bg-surface-2 text-energy">
+                    <detail.icon className="h-4 w-4" />
+                  </span>
+                  <div className="min-w-0">
+                    <p className="text-[11px] font-bold uppercase tracking-widest text-faint">
+                      {detail.label}
                     </p>
-                    <div className="mt-6 flex flex-wrap justify-center gap-4 md:gap-6 text-xs md:text-sm font-bold text-foreground/60">
-                        {getSetting("CONTACT_EMAIL") && (
-                            <a href={`mailto:${getSetting("CONTACT_EMAIL")}`} className="flex items-center gap-2 hover:text-energy transition-colors">
-                                <Mail className="w-4 h-4 text-energy" /> {getSetting("CONTACT_EMAIL")}
-                            </a>
-                        )}
-                        {getSetting("CONTACT_PHONE") && (
-                            <a href={`tel:${getSetting("CONTACT_PHONE")}`} className="flex items-center gap-2 hover:text-energy transition-colors">
-                                <Phone className="w-4 h-4 text-energy" /> {getSetting("CONTACT_PHONE")}
-                            </a>
-                        )}
-                        {getSetting("LOCATION") && (
-                            <span className="flex items-center gap-2">
-                                <MapPin className="w-4 h-4 text-energy" /> {getSetting("LOCATION")}
-                            </span>
-                        )}
-                    </div>
-                </header>
+                    <p className="mt-1 break-words text-sm text-foreground">{detail.value}</p>
+                  </div>
+                </div>
+              </Reveal>
+            ))}
+          </div>
 
-                <form onSubmit={handleSubmit} className="space-y-6">
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                        <div className="space-y-2">
-                            <label className="text-xs font-display uppercase tracking-widest text-foreground/50 ml-2 md:ml-4 mb-1 md:mb-2 block">Full Name</label>
-                            <input
-                                type="text"
-                                required
-                                value={form.name}
-                                onChange={(e) => setForm(f => ({ ...f, name: e.target.value }))}
-                                className="w-full bg-white/5 border border-white/10 rounded-xl md:rounded-2xl px-4 md:px-6 py-3 md:py-4 outline-none focus:border-energy/50 transition-colors text-foreground font-medium placeholder-white/30"
-                                placeholder="John Doe"
-                            />
-                        </div>
-                        <div className="space-y-2">
-                            <label className="text-xs font-display uppercase tracking-widest text-foreground/50 ml-2 md:ml-4 mb-1 md:mb-2 block">Email Address</label>
-                            <input
-                                type="email"
-                                required
-                                value={form.email}
-                                onChange={(e) => setForm(f => ({ ...f, email: e.target.value }))}
-                                className="w-full bg-white/5 border border-white/10 rounded-xl md:rounded-2xl px-4 md:px-6 py-3 md:py-4 outline-none focus:border-energy/50 transition-colors text-foreground font-medium placeholder-white/30"
-                                placeholder="john@example.com"
-                            />
-                        </div>
-                    </div>
+          {/* Form */}
+          <Reveal delay={0.1}>
+            <form onSubmit={handleSubmit} className="card space-y-5 p-6 md:p-8">
+              <div className="grid gap-5 sm:grid-cols-2">
+                <div>
+                  <label htmlFor="name" className="eyebrow mb-2 block">
+                    Name
+                  </label>
+                  <input
+                    id="name"
+                    required
+                    value={form.name}
+                    onChange={update("name")}
+                    placeholder="Your name"
+                    className={FIELD}
+                  />
+                </div>
+                <div>
+                  <label htmlFor="email" className="eyebrow mb-2 block">
+                    Email
+                  </label>
+                  <input
+                    id="email"
+                    type="email"
+                    required
+                    value={form.email}
+                    onChange={update("email")}
+                    placeholder="you@example.com"
+                    className={FIELD}
+                  />
+                </div>
+              </div>
 
-                    <div className="space-y-2">
-                        <label className="text-xs font-display uppercase tracking-widest text-foreground/50 ml-2 md:ml-4 mb-1 md:mb-2 block">Message</label>
-                        <textarea
-                            rows={4}
-                            required
-                            value={form.message}
-                            onChange={(e) => setForm(f => ({ ...f, message: e.target.value }))}
-                            className="w-full bg-white/5 border border-white/10 rounded-xl md:rounded-2xl px-4 md:px-6 py-3 md:py-4 outline-none focus:border-energy/50 transition-colors text-foreground font-medium resize-none placeholder-white/30"
-                            placeholder="What's on your mind?"
-                        />
-                    </div>
+              <div>
+                <label htmlFor="message" className="eyebrow mb-2 block">
+                  Message
+                </label>
+                <textarea
+                  id="message"
+                  required
+                  rows={6}
+                  value={form.message}
+                  onChange={update("message")}
+                  placeholder="What would you like to tell us?"
+                  className={`${FIELD} resize-none`}
+                />
+              </div>
 
-                    <motion.button
-                        whileHover={{ scale: 1.02 }}
-                        whileTap={{ scale: 0.98 }}
-                        className={`w-full py-4 md:py-5 rounded-xl md:rounded-2xl font-black text-base md:text-xl flex items-center justify-center gap-3 transition-all ${formState === "success" ? "bg-green-500" : formState === "error" ? "bg-red-500" : "bg-energy"
-                            } text-foreground shadow-xl shadow-energy/20`}
-                        disabled={formState === "submitting"}
-                    >
-                        {(formState === "idle" || formState === "error") && (
-                            <>
-                                {formState === "error" ? "TRY AGAIN" : "SEND MESSAGE"}
-                                <Send className="w-6 h-6" />
-                            </>
-                        )}
-                        {formState === "submitting" && (
-                            <motion.div
-                                animate={{ rotate: 360 }}
-                                transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
-                                className="w-8 h-8 border-4 border-white border-t-transparent rounded-full"
-                            />
-                        )}
-                        {formState === "success" && "MESSAGE RECEIVED"}
-                    </motion.button>
-                    {formState === "error" && (
-                        <p className="text-center text-red-400 text-sm font-bold">Something went wrong. Please try again.</p>
-                    )}
-                </form>
-            </motion.div>
+              <button
+                type="submit"
+                disabled={state === "submitting" || state === "success"}
+                className="btn-energy inline-flex w-full items-center justify-center gap-3 whitespace-nowrap px-8 py-4 text-sm uppercase tracking-widest disabled:cursor-not-allowed disabled:opacity-70"
+              >
+                {state === "submitting" && (
+                  <>
+                    <Loader2 className="h-4 w-4 animate-spin" /> Sending
+                  </>
+                )}
+                {state === "success" && (
+                  <>
+                    <Check className="h-4 w-4" /> Message received
+                  </>
+                )}
+                {(state === "idle" || state === "error") && (
+                  <>
+                    <Send className="h-4 w-4" />
+                    {state === "error" ? "Try again" : "Send message"}
+                  </>
+                )}
+              </button>
+
+              {state === "error" && (
+                <p className="flex items-center gap-2 text-sm text-red-400">
+                  <AlertCircle className="h-4 w-4 shrink-0" />
+                  {error}
+                </p>
+              )}
+              {state === "success" && (
+                <p className="text-sm text-muted">
+                  Thanks — we will get back to you shortly.
+                </p>
+              )}
+            </form>
+          </Reveal>
         </div>
-    );
+      </Section>
+    </div>
+  );
 }
