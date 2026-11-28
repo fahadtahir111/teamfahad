@@ -17,23 +17,30 @@ Last updated: 2026-11-28
 
 ---
 
-## Current status: PHASE 0 COMPLETE — implementation BLOCKED
+## Current status: PHASE 0 COMPLETE — Phase 2 CLEARED to start
 
 Phase 0 (full audit) is done. Nothing has been coded, no dependency installed, no file in `src/` modified.
-Phase 1 onward cannot start until the blockers below clear.
+Two of the five blockers cleared on 2026-11-28; Phase 2 engine work can now proceed on placeholder geometry.
 
 ### Blockers
 
-| # | Blocker | Owner | Reference |
-|---|---|---|---|
-| **B0** | **A prior 3D implementation exists in `HEAD` and is being stripped out in the uncommitted tree.** Reason unknown. Must know before installing anything — `DEC-06` | **you** | TECHNICAL-AUDIT 1.1 |
-| B1 | 24 uncommitted changes, 6 deleted components, no clean rollback point | **you** (or authorize me) | TECHNICAL-AUDIT 5 |
-| B2 | No authentic product/branding assets — `REQ-01`..`REQ-08` | **you** | ASSET-MANIFEST 2.1-2.2 |
-| B3 | Nutrition and ingredient data unverified — `REQ-09`, `REQ-10` | **you** | TECHNICAL-AUDIT 4.1 |
-| B4 | Blender not running with the MCP addon (`localhost:9876` refused) | **you** | ASSET-MANIFEST 5.1 |
-| B5 | Five open decisions `DEC-01`..`DEC-05` | **you** | ASSET-MANIFEST 2.4 |
+| # | Blocker | Status |
+|---|---|---|
+| ~~B0~~ | Prior 3D stack stripped out, reason unknown | **RESOLVED** — scope pivot, not failure. Stack proven on this exact Next/React/reactCompiler config. Restore from `HEAD`. TECHNICAL-AUDIT 1.1.1-1.1.3 |
+| ~~B1~~ | 24 uncommitted changes, no rollback point | **RESOLVED** — committed as `6497c07` on `safety/pre-3d-transformation`; `master` untouched at `b09315f` |
+| B2 | No authentic product/branding assets — `REQ-01`..`REQ-08` | **OPEN — you.** Blocks final visuals only, not engine work (a proven placeholder can exists, ASSET-MANIFEST 5.2) |
+| B3 | Nutrition and ingredient data unverified — `REQ-09`, `REQ-10` | **OPEN — you.** Blocks the Energy Science scenes specifically |
+| B4 | Blender not running with the MCP addon (`localhost:9876` refused) | **OPEN — you.** Blocks Phase 3 asset production |
+| B5 | Open decisions | **MOSTLY RESOLVED** — `DEC-01`, `DEC-02`, `DEC-03`, `DEC-06` decided. `DEC-04` (GSAP) and `DEC-05` (unused token) remain |
 
-B1 and B5 need no assets — they are the fastest path to unblocking real work.
+### Decisions recorded 2026-11-28
+
+| ID | Decision |
+|---|---|
+| `DEC-01` | **BERRY BLAST gets a full 4th flavour world** — own can, environment, HDRI, palette. Add a `--brand-berry` token (`#D8B4FE`) |
+| `DEC-02` | **Admin excluded from the 3D treatment** — all 11 pages left as they are |
+| `DEC-03` | **No new pages** — Careers, Science and legal pages are not created |
+| `DEC-06` | **Restore the R3F stack from `HEAD`** at the versions already proven to work |
 
 ---
 

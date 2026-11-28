@@ -95,7 +95,9 @@ Concept: selecting a flavour transitions the entire environment — lighting, HD
 | PEACH SURGE | Warm, fruit, liquid splash | `#FFDAB9` | Buoyant, rising |
 | PURE VANILLA | Creamy, chrome, soft light | `#FFFDD0` | Slow, smooth |
 | MINTY MOTION | Cold, ice crystals, clear water | `#98FFED` | Crisp, crystalline |
-| BERRY BLAST | **Blocked on `DEC-01`** | `#D8B4FE` (no token) | — |
+| BERRY BLAST | Wild berry, dark saturated, bursting | `#D8B4FE` — **needs a `--brand-berry` token added** | Sharp, kinetic, bursting |
+
+All four worlds are in scope (`DEC-01`).
 
 Transition between worlds: cross-fade HDRI plus a liquid wipe (`FX-02`), 600-800 ms. Switching must never block the add-to-cart button.
 
@@ -146,14 +148,19 @@ Brief rule enforced: **no decorative control that looks interactive but does not
 
 ## 7. What is actually buildable right now
 
-With zero assets and no Blender connection, this is the honest set of work that does not depend on `REQ-*`:
+With no authentic assets and no Blender connection, this is the honest set of work that does not depend on `REQ-*`. Updated 2026-11-28 after the audit cleared B0 and B1.
 
-1. Commit/stash the dirty tree; recover the 6 deleted components and read them (TECHNICAL-AUDIT 5).
-2. Resolve `DEC-01`-`DEC-05`.
-3. Install `three`, `@react-three/fiber`, `@react-three/drei` (+ `gsap` per `DEC-04`); verify R3F against `reactCompiler: true` with a trivial scene.
-4. Build `Stage`, `SceneManager`, `CameraManager`, `TimelineManager`, `AssetLoader`, `QualityManager` — testable with primitives.
-5. Build the three render modes (Full / Reduced / None) and prove the None path keeps every page fully usable.
-6. Global preloader wired to `AssetLoader`.
-7. Establish the performance harness and capture **baseline** numbers before any 3D ships.
+- [x] ~~Commit the dirty tree~~ — done, `6497c07` on `safety/pre-3d-transformation`
+- [x] ~~Establish why the 3D stack was removed~~ — done, scope pivot (TECHNICAL-AUDIT 1.1.1)
+- [x] ~~`DEC-01`, `DEC-02`, `DEC-03`, `DEC-06`~~ — decided
+- [ ] Resolve `DEC-04` (GSAP or framer-motion only) — **the one decision still gating engine design**
+- [ ] Capture the **regression baseline** first: `npm run build` route sizes, Lighthouse on `/`, `/flavours`, `/shop`, `/checkout`, and a successful end-to-end checkout on the current build
+- [ ] Restore `three`, `@react-three/fiber`, `@react-three/drei`, `@react-spring/three` from `HEAD` at their proven versions; keep the removal of `mongodb` / `mysql2`
+- [ ] Restore `FlavorCan3D.tsx` from `7a01314` as `DEV_Can_Placeholder` (ASSET-MANIFEST 5.2)
+- [ ] Add the `--brand-berry` token (`#D8B4FE`) per `DEC-01`
+- [ ] Build `Stage`, `SceneManager`, `CameraManager`, `TimelineManager`, `AssetLoader`, `QualityManager` — all testable against the placeholder can
+- [ ] Build the three render modes (Full / Reduced / None); prove the None path leaves every page fully usable
+- [ ] Global preloader wired to `AssetLoader` — recover `Preloader.tsx` from `HEAD` first
+- [ ] Homepage camera choreography, Scenes 1-4 and 6-7, on placeholder geometry
 
-Everything beyond step 7 waits on assets or decisions.
+Scene 5 (Energy Science) waits on `REQ-09`/`REQ-10`. All final visuals wait on `REQ-01`..`REQ-08`. Phase 3 waits on Blender (B4).

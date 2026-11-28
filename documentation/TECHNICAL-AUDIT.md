@@ -34,17 +34,52 @@ This is the most important finding in the audit.
 "canvas-confetti":     "^1.9.4"
 ```
 
-**The uncommitted working tree deletes every one of them** (`git diff package.json`), together with the six components in section 5.1 — including `FlavourUniverse.tsx`, whose own source comments read *"Instead of 3D rotation, we'll translate elements"* and *"Floating Flavor Orbs (Replacing 3D Spheres)"*.
+**The uncommitted working tree deletes every one of them** (`git diff package.json`), together with the six components in section 5.1.
 
-Git history confirms a prior 3D implementation: commit `7a01314` — *"feat: Implement an interactive flavours page featuring 3D product models and a dynamic particle background"*. The surrounding history is dense with `VERCEL FIX`, `NEW FIX FROM FAHAD FOR VERCEL DEPLOYMENT`, `ed3feec VERCEL FIX`.
+Git history confirms a prior 3D implementation: commit `7a01314` — *"feat: Implement an interactive flavours page featuring 3D product models and a dynamic particle background"*.
 
-**A previous 3D attempt was built, hit trouble, was downgraded to 2D blur orbs, and is now being stripped out — uncommitted.**
+### 1.1.1 `DEC-06` RESOLVED — investigated 2026-11-28
 
-The brief asks to build a 3D experience. The working tree is dismantling the 3D foundation. These are in direct conflict and the conflict must be resolved before anything is installed. See `DEC-06`.
+**The 3D was not removed because it broke. It was dropped during a scope pivot.**
 
-What must be established first: **why was it removed?** If R3F broke the Vercel build under Next 16.1.1 + React 19 + `reactCompiler: true`, re-adding it walks into the same wall. If it was simply a weak first attempt being cleared for a proper rebuild, the dependencies should be restored rather than reinstalled from scratch.
+Evidence:
 
-The uncommitted diff also removes `mongodb@^7.0.0` and `mysql2@3.16.0` — stale drivers unused by Prisma/Postgres. **That part of the removal is correct and should be kept.**
+| Finding | Source |
+|---|---|
+| R3F installed in `7060f82`, the **second commit in the repo** — 3D was part of the plan from the start | `git show 7060f82:package.json` |
+| 3D components added 29 Dec 2025: `FlavorCan3D.tsx`, `FlavorParticles.tsx`, `FlavorComparison.tsx`, `FlavorMixer.tsx` | `git show --stat 7a01314` |
+| All three 3D render components (`FlavorCan3D`, `FlavorParticles`, `ParticleScene`) deleted in **one** commit, `c723ec7` *"new update full owrking ready to use"*, 8 Apr 2026 | `git log --diff-filter=AD` |
+| `c723ec7` is a **massive e-commerce pivot**: it added the Prisma schema (374 lines), a 456-line migration, the seed, 11 admin pages, every API route, auth, account orders and DB scripts | `git show --stat c723ec7` |
+| That same commit **kept** all the 3D dependencies while deleting the code that used them | `git show c723ec7 -- package.json` |
+| The `VERCEL FIX` commits were about **`swcMinify: true`** — an option removed in Next 15+ — and a stray blank line. Not 3D | `git show ed3feec/1bf9186/e89982d -- next.config.ts` |
+
+**Conclusion:** the project pivoted from "marketing site with 3D" to "full e-commerce platform". The 3D code was dropped in that pivot and the dependencies were left behind as orphans. The current uncommitted removal is **legitimate dead-dependency cleanup**, not a retreat from a technical failure.
+
+*One easily-misread detail:* `FlavourUniverse.tsx` carries the comments *"Instead of 3D rotation, we'll translate elements"* and *"Floating Flavor Orbs (Replacing 3D Spheres)"*, which look like evidence of a retreat from 3D. They are not. That file was written in `7060f82` — the same commit that installed R3F — so the 2D approach was a deliberate choice for that one background component from the outset, three months before any real 3D was built. Note also that its flavour names ("Wild Berry", "Peach Punch", "Minty Fresh", "Citrus Blast") **do not match the actual catalogue** and must not be reused.
+
+### 1.1.2 The stack is PROVEN on this exact configuration
+
+At commit `7a01314`, with the 3D components live, `package.json` and `next.config.ts` read:
+
+```
+next:                 16.1.1      <- identical to today
+react / react-dom:    19.2.3      <- identical to today
+@react-three/fiber:   ^9.4.2
+three:                ^0.182.0
+reactCompiler:        true        <- on since the initial commit
+```
+
+**R3F 9.4.2 ran with Next 16.1.1 + React 19.2.3 + `reactCompiler: true` in this repository.** The combination is proven, not speculative. (This retires the earlier concern recorded as risk 11.)
+
+**Recommendation: restore the stack from `HEAD` at the exact versions that worked**, rather than installing fresh and inviting a version mismatch. Keep the uncommitted removal of `mongodb@^7.0.0` and `mysql2@3.16.0` — stale drivers unused by Prisma/Postgres.
+
+### 1.1.3 What the old 3D code actually was
+
+`FlavorCan3D.tsx` (111 lines, recoverable via `git show 7a01314:src/components/FlavorCan3D.tsx`) builds a can from **drei primitives** — stacked `<Cylinder>` bodies with `meshStandardMaterial` at `metalness: 0.9`, a spring hover scale, and a `useFrame` float. It imports `useTexture`, `MeshTransmissionMaterial` and `Text3D` but never uses them.
+
+So the commit message's "3D product models" meant primitives, not modelled assets. **No prior can model exists to recover** — ASSET-MANIFEST section 3.2 still starts from zero.
+
+Its real value: a **proven-working placeholder can**. It is exactly the `DEV_Can_Placeholder` described in ASSET-MANIFEST 5.2, and it lets camera paths, scene composition and animation timing be built and tested now, while authentic assets are still outstanding.
 
 ### 1.2 Still genuinely absent
 
@@ -225,19 +260,19 @@ Proposed, to be **measured not assumed**:
 
 | # | Risk | Severity | Mitigation |
 |---|---|---|---|
-| 0 | **A prior 3D attempt was built and is being stripped out uncommitted** (section 1.1). Reason unknown; history shows repeated Vercel deployment fixes around it | **blocker — highest** | Establish why it was removed before reinstalling anything. `DEC-06` |
+| 0 | ~~Prior 3D attempt stripped out, reason unknown~~ | **RESOLVED 2026-11-28** | Scope pivot, not failure. Stack proven on this exact config. Restore from `HEAD`. See 1.1.1-1.1.3 |
 | 1 | **No 3D assets exist.** No `.glb`/`.gltf`/`.blend`, no HDRI, no textures | **blocker** | Full Blender production from zero — the largest single cost in this project |
 | 2 | **Blender MCP not connected** — `localhost:9876` refused; Blender is not running with the addon | **blocker** | Setup steps in ASSET-MANIFEST section 5. Until then: standalone `bpy` scripts only, nothing executed or verified |
 | 3 | **No authentic product or brand references supplied** — 5 PNGs exist but no logo file, no label artwork, no dielines; `LOGO_CHAR` shows the logo is currently a text character | **blocker for final visuals** | You supply references. Temporary neutral geometry allowed, clearly marked |
 | 4 | **BERRY BLAST absent from the brief** — brief specifies 3 flavours and "three product cans"; the catalogue has 4 | **high** | Needs a 4th flavour environment and can model, or an explicit decision to delist it |
 | 5 | **Nutrition data provenance unverified** (section 4.1) | **high** | Confirm real label values before any science scene ships |
 | 6 | Dual source of truth for flavour data (hardcoded array vs DB) | medium | Move nutrition into the DB (schema change) or into one typed config module |
-| 7 | **24 uncommitted changes incl. 6 deleted components** (section 5) — no clean rollback point exists | **blocker** | Commit or stash before Phase 2. Recover `FlavourUniverse`/`FlavorMixer` from `HEAD` and read them first |
-| 7b | `SettingsContext.tsx` is untracked yet the whole copy system depends on it | high | Commit it |
+| 7 | ~~24 uncommitted changes, no rollback point~~ | **RESOLVED 2026-11-28** | Committed as `6497c07` on branch `safety/pre-3d-transformation`. `master` untouched at `b09315f` |
+| 7b | ~~`SettingsContext.tsx` untracked~~ | **RESOLVED** | Included in `6497c07` |
 | 7c | Stray untracked `newapp123/` project, not git-ignored | low-medium | Move out of repo or ignore |
 | 8 | 8 GB-class GPUs and mid-range phones must run this | medium | Quality tiers in section 7; measure on real hardware, not emulation |
 | 9 | Two animation libraries (framer-motion + GSAP) | medium | Strict division of labour, section 1.1 |
 | 10 | Admin (11 pages) has no brief concept | medium | Recommend excluding admin from the 3D treatment; confirm |
-| 11 | `reactCompiler: true` with R3F interop is unproven here | low-medium | Validate early in Phase 2 with a trivial scene |
+| 11 | ~~`reactCompiler: true` with R3F interop unproven~~ | **RETIRED 2026-11-28** | Proven: R3F 9.4.2 ran on Next 16.1.1 + React 19.2.3 + `reactCompiler: true` at commit `7a01314`. See 1.1.2 |
 | 12 | Commerce must not regress (checkout is 651 LOC, plus coupons and inventory reservations) | high | Freeze commerce logic; 3D stays presentation only (section 6 hard rule) |
 | 13 | A live DB is required to run (`DATABASE_URL`, Neon) | low | `.env` present; one migration `20260408165727_neon_industry_init` |

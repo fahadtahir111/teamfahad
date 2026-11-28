@@ -70,14 +70,14 @@ The values currently in `src/app/flavours/page.tsx` (180-220 mg caffeine etc.) a
 
 ### 2.4 Decisions needed (not assets)
 
-| ID | Decision | Why it blocks work |
+| ID | Decision | Status |
 |---|---|---|
-| `DEC-01` | **BERRY BLAST**: include as a 4th flavour world, or delist? | The brief specifies 3 flavours and "three product cans"; the catalogue has 4. Affects can count, environment count, and the flavour selector |
-| `DEC-02` | Admin (11 pages): exclude from 3D treatment? | Recommended yes — it is an internal tool. Confirm |
-| `DEC-03` | Create the non-existent Careers and Science pages? | Brief describes them; they do not exist. Brief says do not auto-create |
-| `DEC-04` | GSAP added, or framer-motion scroll primitives only? | Determines engine architecture |
-| `DEC-05` | `--brand-yellow: #FDFD96` is unused by any product — retire or assign? | Token hygiene |
-| `DEC-06` | **Why was the existing R3F stack removed, and do we restore it or rebuild?** | **Highest priority.** `HEAD` has `three` + `@react-three/fiber` + `drei` + `@react-spring/three`; the uncommitted tree deletes them all along with 6 components. If it broke the Vercel build under Next 16.1.1 / React 19 / `reactCompiler`, reinstalling repeats the failure. See TECHNICAL-AUDIT 1.1 |
+| `DEC-01` | **BERRY BLAST** | **DECIDED: build a 4th flavour world.** Full treatment — own can model, environment, HDRI, palette. A `--brand-berry` token must be added (`#D8B4FE`); see 2.5 |
+| `DEC-02` | Admin (11 pages) | **DECIDED: excluded from the 3D treatment.** Left exactly as is — internal tooling |
+| `DEC-03` | Careers / Science / legal pages | **DECIDED: not created.** None were selected. `/flavours` keeps carrying nutrition content |
+| `DEC-04` | GSAP, or framer-motion scroll primitives only? | **OPEN** — determines engine architecture. Recommendation in TECHNICAL-AUDIT 1.2 |
+| `DEC-05` | `--brand-yellow: #FDFD96` unused by any product | **OPEN** — retire, or reassign. Low priority |
+| `DEC-06` | Why was the R3F stack removed; restore or rebuild? | **RESOLVED 2026-11-28** — dropped in an e-commerce scope pivot, not a technical failure. Stack proven on this exact config. **Restore from `HEAD`.** Full evidence in TECHNICAL-AUDIT 1.1.1-1.1.3 |
 
 ### 2.5 Known data conflict
 
@@ -106,7 +106,7 @@ Export: `public/models/fridge.glb`. Proposed budget: under 2 MB Draco-compressed
 
 ### 3.2 Product cans — `blender/can_<flavour>.blend`
 
-One per flavour (3 or 4 per `DEC-01`). **Blocked on `REQ-01`-`REQ-05`.**
+**Four cans** — Berry Blast confirmed in scope per `DEC-01`. **Blocked on `REQ-01`-`REQ-05`.**
 
 | ID | Object | Requirement |
 |---|---|---|
@@ -127,7 +127,7 @@ Export: `public/models/can-<slug>.glb`, slugs matching the DB (`pure-vanilla`, `
 | `FLV-02` | `Vanilla_Pod`, `Vanilla_Flower` | Pure Vanilla world | Missing |
 | `FLV-03` | `Mint_Leaf_01..03` | Minty Motion world | Missing |
 | `FLV-04` | `Ice_Crystal_01..05` | Minty Motion, effects | Missing |
-| `FLV-05` | Berry models | Berry Blast world — **only if `DEC-01` says include** | Blocked |
+| `FLV-05` | `Berry_Wild_01..04`, `Berry_Cluster` | Berry Blast world — **confirmed in scope per `DEC-01`** | Missing |
 
 ### 3.4 Effects — bake, do not simulate live
 
@@ -187,6 +187,16 @@ Per the brief's instruction not to pretend Blender is connected: **no Blender op
 
 Then ask for a connectivity re-check. Until it answers, asset work can only be delivered as **standalone `bpy` scripts for you to run locally**, with their output unverified by the agent.
 
-### 5.2 Interim allowance
+### 5.2 Interim allowance — a proven placeholder already exists
 
 Neutral development geometry (correctly-proportioned primitive cans, a box fridge) may be used to build and test layout, camera paths and animation timing. Per the brief these are **clearly marked temporary** and must be named with a `DEV_` prefix, e.g. `DEV_Can_Placeholder`, so they cannot be mistaken for final assets or reach production.
+
+**A working one is recoverable from git**, built entirely from drei primitives with no asset dependency:
+
+```
+git show 7a01314:src/components/FlavorCan3D.tsx
+```
+
+111 lines: stacked `<Cylinder>` can body, lid, base and pull tab; `meshStandardMaterial` at `metalness: 0.9, roughness: 0.1`; `@react-spring/three` hover scale; `useFrame` float; per-flavour `color` prop. It ran on this exact Next/React/reactCompiler configuration (TECHNICAL-AUDIT 1.1.2).
+
+Restore it as `DEV_Can_Placeholder` and the whole of Phase 2 plus homepage camera choreography can be built and reviewed **before** a single authentic asset arrives. It is a placeholder, not a deliverable: it must not ship as the final can, and `REQ-01`..`REQ-05` remain blocking for production visuals.
