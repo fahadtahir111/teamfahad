@@ -32,6 +32,7 @@
   ],
   "exclude": [
     "node_modules",
-    ".next/cache"
+    ".next/cache",
+    "newapp123"
   ]
 }
