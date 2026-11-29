@@ -33,6 +33,7 @@ import {
 import { Backdrop } from "@/components/ui/Backdrop";
 import { Counter } from "@/components/ui/Counter";
 import { FlavourCard } from "@/components/ui/FlavourCard";
+import { HeroCarousel } from "@/components/ui/HeroCarousel";
 import { Marquee } from "@/components/ui/Marquee";
 import { Reveal } from "@/components/ui/Reveal";
 import { Section } from "@/components/ui/Section";
@@ -226,28 +227,17 @@ export default function Home() {
             </motion.div>
 
             <Reveal direction="none" delay={0.1}>
-              <motion.div
-                style={{ y: artY, scale: artScale }}
-                className="relative mx-auto aspect-square w-full max-w-lg"
-              >
-                <div
-                  aria-hidden="true"
-                  className="absolute -inset-8 opacity-35 blur-[90px]"
-                  style={{
-                    background:
-                      "radial-gradient(45% 45% at 50% 45%, #FF4A12, transparent 70%)",
-                  }}
+              <motion.div style={{ y: artY, scale: artScale }}>
+                <HeroCarousel
+                  slides={FLAVOURS.map((f) => ({
+                    id: f.id,
+                    name: f.name,
+                    image: f.image,
+                    color: f.color,
+                    tagline: TAGLINES[f.slug] ?? "",
+                  }))}
+                  onSlideChange={setActiveFlavour}
                 />
-                <div className="relative h-full w-full overflow-hidden rounded-[1.75rem] border border-line">
-                  <Image
-                    src="/images/peach.png"
-                    alt="BUBBLOE Peach Surge"
-                    fill
-                    sizes="(max-width: 1024px) 90vw, 45vw"
-                    priority
-                    className="object-cover"
-                  />
-                </div>
               </motion.div>
             </Reveal>
           </motion.div>
