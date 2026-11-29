@@ -130,7 +130,7 @@ export default function CheckoutPage() {
 
     if (cart.length === 0 && !isComplete) {
         return (
-            <div className="min-h-screen bg-background pt-24 md:pt-32 pb-12 md:pb-20 px-4 md:px-6">
+            <div className="relative min-h-screen px-5 pb-20 pt-32 md:px-8 md:pt-40">
                 <AnimatePresence>
                     {isLoading && (
                         <motion.div
@@ -148,7 +148,7 @@ export default function CheckoutPage() {
                                 <motion.p
                                     initial={{ opacity: 0, y: 10 }}
                                     animate={{ opacity: 1, y: 0 }}
-                                    className="text-foreground/60 font-bold text-lg"
+                                    className="text-muted font-bold text-lg"
                                 >
                                     Loading Checkout...
                                 </motion.p>
@@ -166,18 +166,18 @@ export default function CheckoutPage() {
                         <motion.div
                             initial={{ opacity: 0, y: 20 }}
                             animate={{ opacity: 1, y: 0 }}
-                            className="glass-dark p-8 md:p-12 rounded-[40px] md:rounded-[60px]"
+                            className="card p-8 md:p-12 rounded-[40px] md:rounded-[60px]"
                         >
-                            <h1 className="text-3xl md:text-5xl font-display tracking-tight mb-4 text-foreground uppercase">
+                            <h1 className="mb-4 font-display text-3xl uppercase leading-[0.95] tracking-tight text-foreground md:text-5xl">
                                 No Items in Cart
                             </h1>
-                            <p className="text-foreground/50 mb-8 text-sm md:text-base">
+                            <p className="text-muted mb-8 text-sm md:text-base">
                                 Add some energy drinks to your cart first!
                             </p>
                             <Magnetic>
                                 <Link
                                     href="/shop"
-                                    className="px-8 py-4 md:px-12 md:py-5 bg-energy text-[#140B06] rounded-full font-black text-base md:text-lg inline-flex items-center justify-center gap-2 mx-auto hover:scale-105 transition-transform whitespace-nowrap"
+                                    className="px-8 py-4 md:px-12 md:py-5 btn-energy text-base md:text-lg inline-flex items-center justify-center gap-2 mx-auto hover:scale-105 transition-transform whitespace-nowrap"
                                 >
                                     <Zap className="w-5 h-5" />
                                     SHOP NOW
@@ -198,7 +198,7 @@ export default function CheckoutPage() {
                     animate={{ opacity: 1, scale: 1 }}
                     className="max-w-2xl w-full text-center"
                 >
-                    <div className="glass-dark p-8 md:p-12 rounded-[40px] md:rounded-[60px]">
+                    <div className="card p-8 md:p-12 rounded-[40px] md:rounded-[60px]">
                         <motion.div
                             initial={{ scale: 0 }}
                             animate={{ scale: 1 }}
@@ -207,10 +207,10 @@ export default function CheckoutPage() {
                         >
                             <Check className="w-12 h-12 md:w-16 md:h-16 text-foreground" />
                         </motion.div>
-                        <h1 className="text-3xl md:text-5xl font-display tracking-tight mb-4 text-foreground uppercase">
+                        <h1 className="mb-4 font-display text-3xl uppercase leading-[0.95] tracking-tight text-foreground md:text-5xl">
                             Order <span className="text-energy">Complete!</span>
                         </h1>
-                        <p className="text-foreground/50 mb-8 text-sm md:text-base">
+                        <p className="text-muted mb-8 text-sm md:text-base">
                             Thank you for your purchase! Your energy drinks are on the way.
                         </p>
                         <p className="text-foreground/30 text-xs md:text-sm">
@@ -223,7 +223,7 @@ export default function CheckoutPage() {
     }
 
     return (
-        <div className="min-h-screen bg-background pt-24 md:pt-32 pb-12 md:pb-20 px-4 md:px-6">
+        <div className="relative min-h-screen px-5 pb-20 pt-32 md:px-8 md:pt-40">
             <AnimatePresence>
                 {isLoading && (
                     <motion.div
@@ -241,7 +241,7 @@ export default function CheckoutPage() {
                             <motion.p
                                 initial={{ opacity: 0, y: 10 }}
                                 animate={{ opacity: 1, y: 0 }}
-                                className="text-foreground/60 font-bold text-lg"
+                                className="text-muted font-bold text-lg"
                             >
                                 Loading Checkout...
                             </motion.p>
@@ -257,7 +257,7 @@ export default function CheckoutPage() {
                 <div className="max-w-7xl mx-auto">
                     <Link
                         href="/cart"
-                        className="inline-flex items-center gap-2 text-foreground/50 hover:text-energy mb-6 md:mb-8 transition-colors text-sm md:text-base"
+                        className="inline-flex items-center gap-2 text-muted hover:text-energy mb-6 md:mb-8 transition-colors text-sm md:text-base"
                     >
                         <ArrowLeft className="w-4 h-4" />
                         Back to Cart
@@ -269,15 +269,15 @@ export default function CheckoutPage() {
                             <motion.div
                                 initial={{ opacity: 0, y: 20 }}
                                 animate={{ opacity: 1, y: 0 }}
-                                className="glass-dark p-6 md:p-8 rounded-[32px] md:rounded-[40px] mb-6"
+                                className="card p-6 md:p-8 rounded-[32px] md:rounded-[40px] mb-6"
                             >
-                                <h2 className="text-2xl md:text-3xl font-display tracking-tight mb-6 text-foreground uppercase">
+                                <h2 className="mb-6 font-display text-xl uppercase leading-tight tracking-tight text-foreground md:text-2xl">
                                     Shipping Information
                                 </h2>
                                 <form onSubmit={handleSubmit} className="space-y-4 md:space-y-6">
                                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 md:gap-6">
                                         <div>
-                                            <label className="block text-xs font-black uppercase tracking-widest text-foreground/50 mb-2">
+                                            <label className="eyebrow mb-2 block">
                                                 First Name
                                             </label>
                                             <input
@@ -286,12 +286,12 @@ export default function CheckoutPage() {
                                                 required
                                                 value={formData.firstName}
                                                 onChange={handleChange}
-                                                className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 outline-none focus:border-energy transition-colors text-foreground placeholder-white/30"
+                                                className="w-full rounded-xl border border-line bg-surface-1 px-4 py-3.5 text-sm text-foreground placeholder:text-faint transition-colors duration-200 focus:border-energy focus:outline-none"
                                                 placeholder="John"
                                             />
                                         </div>
                                         <div>
-                                            <label className="block text-xs font-black uppercase tracking-widest text-foreground/50 mb-2">
+                                            <label className="eyebrow mb-2 block">
                                                 Last Name
                                             </label>
                                             <input
@@ -300,14 +300,14 @@ export default function CheckoutPage() {
                                                 required
                                                 value={formData.lastName}
                                                 onChange={handleChange}
-                                                className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 outline-none focus:border-energy transition-colors text-foreground placeholder-white/30"
+                                                className="w-full rounded-xl border border-line bg-surface-1 px-4 py-3.5 text-sm text-foreground placeholder:text-faint transition-colors duration-200 focus:border-energy focus:outline-none"
                                                 placeholder="Doe"
                                             />
                                         </div>
                                     </div>
 
                                     <div>
-                                        <label className="block text-xs font-black uppercase tracking-widest text-foreground/50 mb-2">
+                                        <label className="eyebrow mb-2 block">
                                             Email
                                         </label>
                                         <input
@@ -316,13 +316,13 @@ export default function CheckoutPage() {
                                             required
                                             value={formData.email}
                                             onChange={handleChange}
-                                            className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 outline-none focus:border-energy transition-colors text-foreground placeholder-white/30"
+                                            className="w-full rounded-xl border border-line bg-surface-1 px-4 py-3.5 text-sm text-foreground placeholder:text-faint transition-colors duration-200 focus:border-energy focus:outline-none"
                                             placeholder="john@example.com"
                                         />
                                     </div>
 
                                     <div>
-                                        <label className="block text-xs font-black uppercase tracking-widest text-foreground/50 mb-2">
+                                        <label className="eyebrow mb-2 block">
                                             Address
                                         </label>
                                         <input
@@ -331,14 +331,14 @@ export default function CheckoutPage() {
                                             required
                                             value={formData.address}
                                             onChange={handleChange}
-                                            className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 outline-none focus:border-energy transition-colors text-foreground placeholder-white/30"
+                                            className="w-full rounded-xl border border-line bg-surface-1 px-4 py-3.5 text-sm text-foreground placeholder:text-faint transition-colors duration-200 focus:border-energy focus:outline-none"
                                             placeholder="123 Energy Street"
                                         />
                                     </div>
 
                                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 md:gap-6">
                                         <div>
-                                            <label className="block text-xs font-black uppercase tracking-widest text-foreground/50 mb-2">
+                                            <label className="eyebrow mb-2 block">
                                                 City
                                             </label>
                                             <input
@@ -347,12 +347,12 @@ export default function CheckoutPage() {
                                                 required
                                                 value={formData.city}
                                                 onChange={handleChange}
-                                                className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 outline-none focus:border-energy transition-colors text-foreground placeholder-white/30"
+                                                className="w-full rounded-xl border border-line bg-surface-1 px-4 py-3.5 text-sm text-foreground placeholder:text-faint transition-colors duration-200 focus:border-energy focus:outline-none"
                                                 placeholder="New York"
                                             />
                                         </div>
                                         <div>
-                                            <label className="block text-xs font-black uppercase tracking-widest text-foreground/50 mb-2">
+                                            <label className="eyebrow mb-2 block">
                                                 ZIP Code
                                             </label>
                                             <input
@@ -361,21 +361,21 @@ export default function CheckoutPage() {
                                                 required
                                                 value={formData.zipCode}
                                                 onChange={handleChange}
-                                                className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 outline-none focus:border-energy transition-colors text-foreground placeholder-white/30"
+                                                className="w-full rounded-xl border border-line bg-surface-1 px-4 py-3.5 text-sm text-foreground placeholder:text-faint transition-colors duration-200 focus:border-energy focus:outline-none"
                                                 placeholder="10001"
                                             />
                                         </div>
                                     </div>
 
                                     <div>
-                                        <label className="block text-xs font-black uppercase tracking-widest text-foreground/50 mb-2">
+                                        <label className="eyebrow mb-2 block">
                                             Country
                                         </label>
                                         <select
                                             name="country"
                                             value={formData.country}
                                             onChange={handleChange}
-                                            className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 outline-none focus:border-energy transition-colors text-foreground"
+                                            className="w-full bg-surface-1 border border-line rounded-xl px-4 py-3 outline-none focus:border-energy transition-colors text-foreground"
                                         >
                                             <option value="United States">United States</option>
                                             <option value="Canada">Canada</option>
@@ -384,7 +384,7 @@ export default function CheckoutPage() {
                                         </select>
                                     </div>
 
-                                    <div className="pt-6 border-t border-white/10">
+                                    <div className="pt-6 border-t border-line">
                                         <h3 className="text-xl md:text-2xl font-display tracking-tight mb-6 text-foreground uppercase flex items-center gap-2">
                                             <Shield className="w-5 h-5 md:w-6 md:h-6 text-energy" />
                                             Payment Method
@@ -394,36 +394,36 @@ export default function CheckoutPage() {
                                             <button
                                                 type="button"
                                                 onClick={() => setFormData({ ...formData, paymentMethod: "COD" })}
-                                                className={`p-6 rounded-2xl border-2 transition-all flex flex-col gap-3 text-left ${formData.paymentMethod === "COD"
+                                                className={`p-6 rounded-2xl border transition-all flex flex-col gap-3 text-left ${formData.paymentMethod === "COD"
                                                     ? "bg-energy/10 border-energy shadow-[0_0_20px_rgba(152,255,152,0.1)]"
-                                                    : "bg-white/5 border-white/10 hover:border-white/20"
+                                                    : "bg-surface-1 border-line hover:border-white/20"
                                                     }`}
                                             >
                                                 <div className="flex justify-between items-center">
-                                                    <Truck className={`w-6 h-6 ${formData.paymentMethod === "COD" ? "text-energy" : "text-foreground/40"}`} />
+                                                    <Truck className={`w-6 h-6 ${formData.paymentMethod === "COD" ? "text-energy" : "text-faint"}`} />
                                                     {formData.paymentMethod === "COD" && <Check className="w-5 h-5 text-energy" />}
                                                 </div>
                                                 <div>
                                                     <p className="font-bold text-foreground">Cash on Delivery</p>
-                                                    <p className="text-[10px] text-foreground/40 font-black uppercase tracking-widest">Pay when you receive</p>
+                                                    <p className="text-[10px] text-faint font-black uppercase tracking-widest">Pay when you receive</p>
                                                 </div>
                                             </button>
 
                                             <button
                                                 type="button"
                                                 onClick={() => setFormData({ ...formData, paymentMethod: "CARD" })}
-                                                className={`p-6 rounded-2xl border-2 transition-all flex flex-col gap-3 text-left ${formData.paymentMethod === "CARD"
+                                                className={`p-6 rounded-2xl border transition-all flex flex-col gap-3 text-left ${formData.paymentMethod === "CARD"
                                                     ? "bg-energy/10 border-energy shadow-[0_0_20px_rgba(152,255,152,0.1)]"
-                                                    : "bg-white/5 border-white/10 hover:border-white/20"
+                                                    : "bg-surface-1 border-line hover:border-white/20"
                                                     }`}
                                             >
                                                 <div className="flex justify-between items-center">
-                                                    <CreditCard className={`w-6 h-6 ${formData.paymentMethod === "CARD" ? "text-energy" : "text-foreground/40"}`} />
+                                                    <CreditCard className={`w-6 h-6 ${formData.paymentMethod === "CARD" ? "text-energy" : "text-faint"}`} />
                                                     {formData.paymentMethod === "CARD" && <Check className="w-5 h-5 text-energy" />}
                                                 </div>
                                                 <div>
                                                     <p className="font-bold text-foreground">Credit / Debit Card</p>
-                                                    <p className="text-[10px] text-foreground/40 font-black uppercase tracking-widest">Secure online payment</p>
+                                                    <p className="text-[10px] text-faint font-black uppercase tracking-widest">Secure online payment</p>
                                                 </div>
                                             </button>
                                         </div>
@@ -437,7 +437,7 @@ export default function CheckoutPage() {
                                                     className="space-y-4 overflow-hidden"
                                                 >
                                                     <div>
-                                                        <label className="block text-xs font-black uppercase tracking-widest text-foreground/50 mb-2">
+                                                        <label className="eyebrow mb-2 block">
                                                             Card Number
                                                         </label>
                                                         <input
@@ -448,13 +448,13 @@ export default function CheckoutPage() {
                                                             onChange={handleChange}
                                                             maxLength={19}
                                                             placeholder="1234 5678 9012 3456"
-                                                            className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 outline-none focus:border-energy transition-colors text-foreground placeholder-white/30"
+                                                            className="w-full rounded-xl border border-line bg-surface-1 px-4 py-3.5 text-sm text-foreground placeholder:text-faint transition-colors duration-200 focus:border-energy focus:outline-none"
                                                         />
                                                     </div>
 
                                                     <div className="grid grid-cols-2 gap-4 md:gap-6">
                                                         <div>
-                                                            <label className="block text-xs font-black uppercase tracking-widest text-foreground/50 mb-2">
+                                                            <label className="eyebrow mb-2 block">
                                                                 Expiry Date
                                                             </label>
                                                             <input
@@ -465,11 +465,11 @@ export default function CheckoutPage() {
                                                                 onChange={handleChange}
                                                                 placeholder="MM/YY"
                                                                 maxLength={5}
-                                                                className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 outline-none focus:border-energy transition-colors text-foreground placeholder-white/30"
+                                                                className="w-full rounded-xl border border-line bg-surface-1 px-4 py-3.5 text-sm text-foreground placeholder:text-faint transition-colors duration-200 focus:border-energy focus:outline-none"
                                                             />
                                                         </div>
                                                         <div>
-                                                            <label className="block text-xs font-black uppercase tracking-widest text-foreground/50 mb-2">
+                                                            <label className="eyebrow mb-2 block">
                                                                 CVV
                                                             </label>
                                                             <input
@@ -480,13 +480,13 @@ export default function CheckoutPage() {
                                                                 onChange={handleChange}
                                                                 maxLength={4}
                                                                 placeholder="123"
-                                                                className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 outline-none focus:border-energy transition-colors text-foreground placeholder-white/30"
+                                                                className="w-full rounded-xl border border-line bg-surface-1 px-4 py-3.5 text-sm text-foreground placeholder:text-faint transition-colors duration-200 focus:border-energy focus:outline-none"
                                                             />
                                                         </div>
                                                     </div>
 
                                                     <div className="mt-4">
-                                                        <label className="block text-xs font-black uppercase tracking-widest text-foreground/50 mb-2">
+                                                        <label className="eyebrow mb-2 block">
                                                             Cardholder Name
                                                         </label>
                                                         <input
@@ -495,7 +495,7 @@ export default function CheckoutPage() {
                                                             required={formData.paymentMethod === "CARD"}
                                                             value={formData.cardName}
                                                             onChange={handleChange}
-                                                            className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 outline-none focus:border-energy transition-colors text-foreground placeholder-white/30"
+                                                            className="w-full rounded-xl border border-line bg-surface-1 px-4 py-3.5 text-sm text-foreground placeholder:text-faint transition-colors duration-200 focus:border-energy focus:outline-none"
                                                             placeholder="John Doe"
                                                         />
                                                     </div>
@@ -523,7 +523,7 @@ export default function CheckoutPage() {
                                             disabled={isProcessing}
                                             whileHover={{ scale: isProcessing ? 1 : 1.02 }}
                                             whileTap={{ scale: isProcessing ? 1 : 0.98 }}
-                                            className="w-full py-4 md:py-5 bg-energy text-[#140B06] rounded-full font-black text-base md:text-lg flex items-center justify-center gap-2 shadow-xl shadow-energy/20 disabled:opacity-50 disabled:cursor-not-allowed"
+                                            className="w-full py-4 md:py-5 btn-energy text-base md:text-lg flex items-center justify-center gap-2 shadow-xl shadow-energy/20 disabled:opacity-50 disabled:cursor-not-allowed"
                                         >
                                             {isProcessing ? (
                                                 <>
@@ -545,11 +545,11 @@ export default function CheckoutPage() {
                                 </form>
                             </motion.div>
 
-                            <div className="glass-dark p-4 md:p-6 rounded-[24px] md:rounded-[32px] flex items-center gap-4 text-sm md:text-base">
+                            <div className="card p-4 md:p-6 rounded-[24px] md:rounded-[32px] flex items-center gap-4 text-sm md:text-base">
                                 <Truck className="w-5 h-5 md:w-6 md:h-6 text-energy flex-shrink-0" />
                                 <div>
                                     <p className="text-foreground font-bold">Free Shipping</p>
-                                    <p className="text-foreground/50 text-xs md:text-sm">On all orders over $20</p>
+                                    <p className="text-muted text-xs md:text-sm">On all orders over $20</p>
                                 </div>
                             </div>
                         </div>
@@ -560,16 +560,16 @@ export default function CheckoutPage() {
                                 initial={{ opacity: 0, y: 20 }}
                                 animate={{ opacity: 1, y: 0 }}
                                 transition={{ delay: 0.2 }}
-                                className="glass-dark p-6 md:p-8 rounded-[32px] md:rounded-[40px] sticky top-24"
+                                className="card p-6 md:p-8 rounded-[32px] md:rounded-[40px] sticky top-24"
                             >
-                                <h2 className="text-2xl md:text-3xl font-display tracking-tight mb-6 text-foreground uppercase">
+                                <h2 className="mb-6 font-display text-xl uppercase leading-tight tracking-tight text-foreground md:text-2xl">
                                     Order Summary
                                 </h2>
 
                                 <div className="space-y-3 mb-6">
                                     {cart.map((item) => (
                                         <div key={item.id} className="flex justify-between items-center text-sm md:text-base">
-                                            <span className="text-foreground/70">
+                                            <span className="text-muted">
                                                 {item.name} × {item.quantity}
                                             </span>
                                             <span className="text-foreground font-bold">
@@ -582,7 +582,7 @@ export default function CheckoutPage() {
                                 <div className="h-px bg-white/10 my-4" />
 
                                 <div className="space-y-2 mb-6">
-                                    <div className="flex justify-between text-foreground/70 text-sm md:text-base">
+                                    <div className="flex justify-between text-muted text-sm md:text-base">
                                         <span>Subtotal</span>
                                         <span>{formatPkr(total)}</span>
                                     </div>
@@ -594,7 +594,7 @@ export default function CheckoutPage() {
                                         </div>
                                     )}
 
-                                    <div className="flex justify-between text-foreground/70 text-sm md:text-base">
+                                    <div className="flex justify-between text-muted text-sm md:text-base">
                                         <span>Shipping</span>
                                         <span className="text-energy">FREE</span>
                                     </div>
@@ -606,8 +606,8 @@ export default function CheckoutPage() {
                                 </div>
 
                                 {/* Coupon Input */}
-                                <div className="mt-8 pt-6 border-t border-white/10">
-                                    <label className="block text-xs font-black uppercase tracking-widest text-foreground/50 mb-3">
+                                <div className="mt-8 pt-6 border-t border-line">
+                                    <label className="block text-xs font-black uppercase tracking-widest text-muted mb-3">
                                         Have a Coupon?
                                     </label>
                                     <div className="flex gap-2">
@@ -616,7 +616,7 @@ export default function CheckoutPage() {
                                             value={couponCode}
                                             onChange={(e) => setCouponCode(e.target.value.toUpperCase())}
                                             placeholder="ENTER CODE"
-                                            className="flex-1 bg-white/5 border border-white/10 rounded-xl px-4 py-2 text-sm outline-none focus:border-energy transition-colors text-foreground placeholder-white/20"
+                                            className="flex-1 bg-surface-1 border border-line rounded-xl px-4 py-2 text-sm outline-none focus:border-energy transition-colors text-foreground placeholder-white/20"
                                         />
                                         <button
                                             type="button"
