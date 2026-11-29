@@ -11,7 +11,6 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Image from "next/image";
-import { motion } from "framer-motion";
 import { Check, Loader2, Plus } from "lucide-react";
 import { Backdrop } from "@/components/ui/Backdrop";
 import { Reveal } from "@/components/ui/Reveal";
@@ -20,7 +19,6 @@ import { SectionHeading } from "@/components/ui/SectionHeading";
 import { flavourBySlug, FLAVOURS } from "@/lib/flavours";
 import { formatPkr } from "@/lib/currency";
 import { useCart } from "@/context/CartContext";
-import { useReducedMotion } from "@/hooks/useReducedMotion";
 import type { CatalogProduct } from "@/lib/types";
 
 /**
@@ -42,7 +40,6 @@ export default function ShopPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [added, setAdded] = useState<string | null>(null);
   const { addToCart } = useCart();
-  const reduced = useReducedMotion();
 
   useEffect(() => {
     let cancelled = false;
@@ -111,25 +108,18 @@ export default function ShopPage() {
                       }}
                     />
 
-                    <div className="relative mx-auto flex h-56 w-full items-end justify-center md:h-64">
-                      <motion.div
-                        animate={reduced ? undefined : { y: [0, -9, 0] }}
-                        transition={{
-                          duration: 6,
-                          repeat: Infinity,
-                          ease: "easeInOut",
-                          delay: i * 0.4,
-                        }}
-                        className="relative h-full"
-                      >
-                        <Image
-                          src={slug ? `/images/can-${slug}.png` : product.image}
-                          alt={product.name}
-                          width={336}
-                          height={746}
-                          className="h-full w-auto object-contain drop-shadow-[0_26px_40px_rgba(0,0,0,0.55)]"
-                        />
-                      </motion.div>
+                    <div className="relative -mx-6 -mt-6 aspect-[4/5] overflow-hidden">
+                      <Image
+                        src={product.image}
+                        alt={product.name}
+                        fill
+                        sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+                        className="object-cover transition-transform duration-700 group-hover:scale-105"
+                      />
+                      <div
+                        aria-hidden="true"
+                        className="absolute inset-0 bg-gradient-to-t from-surface-1 via-surface-1/10 to-transparent"
+                      />
                     </div>
 
                     <div className="relative mt-7 flex flex-1 flex-col">
@@ -155,7 +145,7 @@ export default function ShopPage() {
                               id: product.id,
                               name: product.name,
                               price: product.price,
-                              image: slug ? `/images/can-${slug}.png` : product.image,
+                              image: product.image,
                               color: colour,
                             });
                             setAdded(product.id);

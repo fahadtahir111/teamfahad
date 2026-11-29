@@ -10,7 +10,6 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { motion } from "framer-motion";
 import { ArrowRight, Droplets, Factory, Leaf, Sparkles } from "lucide-react";
 import { Backdrop } from "@/components/ui/Backdrop";
 import { Reveal } from "@/components/ui/Reveal";
@@ -18,7 +17,6 @@ import { Section } from "@/components/ui/Section";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { FLAVOURS } from "@/lib/flavours";
 import { useSettings } from "@/context/SettingsContext";
-import { useReducedMotion } from "@/hooks/useReducedMotion";
 
 const PRINCIPLES = [
   {
@@ -45,7 +43,6 @@ const PRINCIPLES = [
 
 export default function AboutPage() {
   const { getSetting } = useSettings();
-  const reduced = useReducedMotion();
 
   return (
     <div className="relative">
@@ -88,28 +85,20 @@ export default function AboutPage() {
             />
             <div className="relative grid grid-cols-2 gap-6 sm:grid-cols-4">
               {FLAVOURS.map((flavour, i) => (
-                <motion.div
-                  key={flavour.id}
-                  animate={reduced ? undefined : { y: [0, -10, 0] }}
-                  transition={{
-                    duration: 6.5,
-                    repeat: Infinity,
-                    ease: "easeInOut",
-                    delay: i * 0.5,
-                  }}
-                  className="flex flex-col items-center"
-                >
-                  <Image
-                    src={`/images/can-${flavour.slug}.png`}
-                    alt={flavour.name}
-                    width={336}
-                    height={746}
-                    className="h-32 w-auto object-contain drop-shadow-[0_20px_30px_rgba(0,0,0,0.5)] sm:h-44"
-                  />
-                  <span className="mt-4 text-center text-[11px] font-bold uppercase tracking-widest text-muted">
+                <div key={flavour.id} className="group">
+                  <div className="relative aspect-square overflow-hidden rounded-2xl border border-line">
+                    <Image
+                      src={flavour.image}
+                      alt={flavour.name}
+                      fill
+                      sizes="(max-width: 640px) 50vw, 25vw"
+                      className="object-cover transition-transform duration-700 group-hover:scale-105"
+                    />
+                  </div>
+                  <span className="mt-4 block text-center text-[11px] font-bold uppercase tracking-widest text-muted">
                     {flavour.name}
                   </span>
-                </motion.div>
+                </div>
               ))}
             </div>
           </div>

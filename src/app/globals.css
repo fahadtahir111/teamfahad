@@ -200,7 +200,10 @@ body {
 
 .btn-energy {
   background: var(--brand-energy);
-  color: #140B06;
+  /* White, not near-black. Dark type on the orange fill read as muddy and
+     cheap; white holds the brand colour and stays legible on both the base
+     and the lighter hover tint. */
+  color: #FFFFFF;
   font-family: var(--font-sans);
   font-weight: 800;
   letter-spacing: 0.01em;
@@ -240,7 +243,7 @@ body {
 
 ::selection {
   background: var(--brand-energy);
-  color: #140B06;
+  color: #FFFFFF;
 }
 
 ::-webkit-scrollbar {
@@ -270,4 +273,46 @@ body {
   will-change: transform;
   backface-visibility: hidden;
   transform: translateZ(0);
+}
+
+/* ============================================================
+   Marquee
+   ------------------------------------------------------------
+   The track holds two copies of its children and shifts by half
+   its own width, so the seam lands exactly where the sequence
+   repeats and the loop is invisible.
+   ============================================================ */
+
+@keyframes marquee-scroll {
+  from {
+    transform: translateX(0);
+  }
+
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.marquee-track {
+  animation-name: marquee-scroll;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  will-change: transform;
+}
+
+/* Pause on hover so a reader can actually catch the words. */
+.marquee:hover .marquee-track {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marquee-track {
+    animation: none;
+  }
+}
+
+/* Fade the band into the page at both ends instead of cutting it off. */
+.marquee-mask {
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 9%, #000 91%, transparent);
+  mask-image: linear-gradient(to right, transparent, #000 9%, #000 91%, transparent);
 }

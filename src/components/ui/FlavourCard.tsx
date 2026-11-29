@@ -1,13 +1,14 @@
 "use client";
 
 /**
- * Product card built around the cut-out can.
+ * Product card.
  *
- * Replaces the old card, which showed the square product photograph complete
- * with its painted swirl background - four of them side by side read as four
- * unrelated posters rather than one product range. With the background
- * removed, the can sits on the page itself and the flavour colour does the
- * work behind it.
+ * Uses the original product photograph — the can shot on its painted swirl —
+ * rather than a cut-out. The swirl is part of how the pack is presented, so
+ * the card frames the photo as a tile instead of floating a silhouette.
+ *
+ * The image sits in a fixed 4:5 well with `object-cover`, so four cards line
+ * up exactly however the source files happen to be cropped.
  */
 
 import Image from "next/image";
@@ -15,12 +16,12 @@ import Link from "next/link";
 import { motion } from "framer-motion";
 import { ArrowUpRight } from "lucide-react";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
-import { cn } from "@/lib/utils";
 
 export interface FlavourCardProps {
   name: string;
-  slug: string;
-  /** Hex from the product record. */
+  /** Path to the product photograph, e.g. /images/peach.png */
+  image: string;
+  /** Hex from the product record, used for the hover wash. */
   color: string;
   tagline?: string;
   price?: string;
@@ -30,61 +31,59 @@ export interface FlavourCardProps {
 
 export function FlavourCard({
   name,
-  slug,
+  image,
   color,
   tagline,
   price,
-  href,
+  href = "/shop",
   priority = false,
 }: FlavourCardProps) {
   const reduced = useReducedMotion();
-  const target = href ?? `/shop`;
 
   return (
-    <Link href={target} className="group block focus-visible:outline-none">
+    <Link href={href} className="group block focus-visible:outline-none">
       <motion.article
-        whileHover={reduced ? undefined : { y: -8 }}
+        whileHover={reduced ? undefined : { y: -6 }}
         transition={{ duration: 0.4, ease: [0.23, 1, 0.32, 1] }}
-        className="card relative flex h-full flex-col overflow-hidden p-6 pb-7"
+        className="card relative flex h-full flex-col overflow-hidden"
       >
-        {/* Flavour wash. Sits behind the can and lifts on hover. */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-0 h-2/3 opacity-25 blur-3xl transition-opacity duration-500 group-hover:opacity-45"
-          style={{ background: `radial-gradient(60% 60% at 50% 30%, ${color}, transparent 70%)` }}
-        />
-
-        <div className="relative mx-auto flex h-56 w-full items-end justify-center md:h-64">
-          <motion.div
-            animate={reduced ? undefined : { y: [0, -9, 0] }}
-            transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
-            className="relative h-full w-auto"
-          >
-            <Image
-              src={`/images/can-${slug}.png`}
-              alt={`${name} can`}
-              width={336}
-              height={746}
-              priority={priority}
-              className="h-full w-auto object-contain drop-shadow-[0_26px_40px_rgba(0,0,0,0.55)]"
-            />
-          </motion.div>
+        <div className="relative aspect-[4/5] w-full overflow-hidden">
+          <Image
+            src={image}
+            alt={`${name} energy drink`}
+            fill
+            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+            priority={priority}
+            className="object-cover transition-transform duration-700 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:scale-105"
+          />
+          {/* Grade the foot of the photo so the type below always has a dark
+              ground to sit on, whatever the artwork is doing there. */}
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 bg-gradient-to-t from-surface-1 via-surface-1/10 to-transparent"
+          />
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 opacity-0 transition-opacity duration-500 group-hover:opacity-30"
+            style={{ background: `linear-gradient(to top, transparent 40%, ${color})` }}
+          />
         </div>
 
-        <div className="relative mt-7">
-          <h3 className="font-display text-lg uppercase leading-[1.05] tracking-tight text-foreground md:text-xl">
+        <div className="flex flex-1 flex-col p-6 pt-4">
+          <h3 className="font-display text-lg uppercase leading-[1.05] tracking-tight text-foreground">
             {name}
           </h3>
-          {tagline && <p className="mt-2 text-sm leading-relaxed text-muted">{tagline}</p>}
+          {tagline && (
+            <p className="mt-2 text-sm leading-relaxed text-muted">{tagline}</p>
+          )}
 
-          <div className="mt-5 flex items-center justify-between">
-            {price && <span className="text-sm font-bold text-foreground">{price}</span>}
-            <span
-              className={cn(
-                "inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest",
-                "text-muted transition-colors duration-300 group-hover:text-energy",
-              )}
-            >
+          <div className="mt-auto flex items-center justify-between gap-3 pt-5">
+            {price && (
+              <span className="font-display text-base tracking-tight text-foreground">
+                {price}
+              </span>
+            )}
+            <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest text-muted transition-colors duration-300 group-hover:text-energy">
               View
               <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
             </span>

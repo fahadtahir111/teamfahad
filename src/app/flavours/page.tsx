@@ -175,7 +175,7 @@ export default function FlavoursPage() {
                             id: product.id,
                             name: product.name,
                             price: product.price,
-                            image: `/images/can-${active.slug}.png`,
+                            image: active.image,
                             color: product.color ?? active.color,
                           });
                           setAdded(true);
@@ -209,7 +209,7 @@ export default function FlavoursPage() {
           {/* The can                                                     */}
           {/* ---------------------------------------------------------- */}
           <div className="order-1 lg:order-2">
-            <div className="relative mx-auto flex h-[24rem] max-w-sm items-center justify-center sm:h-[30rem] lg:h-[36rem]">
+            <div className="relative mx-auto aspect-square w-full max-w-lg">
               <motion.div
                 key={`${active.id}-glow`}
                 aria-hidden="true"
@@ -230,14 +230,16 @@ export default function FlavoursPage() {
                   transition={{ duration: 0.5, ease: [0.23, 1, 0.32, 1] }}
                   className="relative h-full"
                 >
-                  <Image
-                    src={`/images/can-${active.slug}.png`}
-                    alt={`${active.name} can`}
-                    width={336}
-                    height={746}
-                    priority
-                    className="h-full w-auto object-contain drop-shadow-[0_40px_60px_rgba(0,0,0,0.6)]"
-                  />
+                  <div className="relative h-full w-full overflow-hidden rounded-3xl border border-line">
+                    <Image
+                      src={active.image}
+                      alt={`${active.name} energy drink`}
+                      fill
+                      sizes="(max-width: 1024px) 90vw, 45vw"
+                      priority
+                      className="object-cover"
+                    />
+                  </div>
                 </motion.div>
               </AnimatePresence>
             </div>
