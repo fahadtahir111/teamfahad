@@ -22,20 +22,18 @@ import {
   ArrowRight,
   Check,
   Leaf,
-  Quote,
   ShieldCheck,
+  ShoppingBag,
   Dumbbell,
   PersonStanding,
   Snowflake,
   Sparkles,
-  Star,
   Truck,
   Zap,
 } from "lucide-react";
 import { Backdrop } from "@/components/ui/Backdrop";
 import { Counter } from "@/components/ui/Counter";
 import { FlavourCard } from "@/components/ui/FlavourCard";
-import { HeroCarousel } from "@/components/ui/HeroCarousel";
 import { Marquee } from "@/components/ui/Marquee";
 import { Reveal } from "@/components/ui/Reveal";
 import { Section } from "@/components/ui/Section";
@@ -93,24 +91,34 @@ const PILLARS = [
   },
 ];
 
-const REVIEWS = [
+/**
+ * How ordering actually works on this site.
+ *
+ * This replaced a block of customer testimonials. Those quotes, the names
+ * attached to them and their five-star ratings were all written by me — the
+ * repo holds no review table and no real customer copy — so they were
+ * fabricated social proof and could not ship. Every step below is read off
+ * the live checkout in src/app/checkout/page.tsx, which offers exactly two
+ * payment methods, COD and CARD.
+ */
+const ORDER_STEPS = [
   {
-    quote:
-      "Peach Surge got me through finals week. It is the only one I can drink two days running without getting sick of it.",
-    name: "Hira A.",
-    role: "Student, Lahore",
+    step: "01",
+    icon: ShoppingBag,
+    title: "Pick your flavours",
+    body: `Four to choose from, every can ${CAN_VOLUME}. Mix them however you like.`,
   },
   {
-    quote:
-      "We keep Minty Motion in the studio fridge now. Cold, sharp, and it does not leave that syrupy aftertaste.",
-    name: "Bilal R.",
-    role: "Designer, Karachi",
+    step: "02",
+    icon: Check,
+    title: "Cash on delivery or card",
+    body: "Pay the rider when it arrives, or card it at checkout. Your call.",
   },
   {
-    quote:
-      "Zero sugar that actually tastes like something. Berry Blast is the first energy drink my wife will touch.",
-    name: "Usman K.",
-    role: "Driver, Islamabad",
+    step: "03",
+    icon: Truck,
+    title: "Delivered across Pakistan",
+    body: "Order goes out from fresh stock and tracks right through to your door.",
   },
 ];
 
@@ -165,6 +173,19 @@ export default function Home() {
     return match ? formatPkr(match.price) : undefined;
   };
 
+  // Cycle the hero poster. Paused while the pointer is over the fold so a
+  // flavour cannot change under someone reading or about to click a pill,
+  // and frozen entirely under reduced motion.
+  const [heroPaused, setHeroPaused] = useState(false);
+  useEffect(() => {
+    if (reduced || heroPaused) return;
+    const id = window.setTimeout(
+      () => setActiveFlavour((i) => (i + 1) % FLAVOURS.length),
+      5200,
+    );
+    return () => window.clearTimeout(id);
+  }, [activeFlavour, heroPaused, reduced]);
+
   const flavour = FLAVOURS[activeFlavour];
 
   return (
@@ -172,30 +193,73 @@ export default function Home() {
       <Backdrop tint={flavour.color} />
 
       {/* ============================================================ */}
-      {/* 1 — Hero. Parallax, oversized type, one clear action.         */}
+      {/* 1 — Hero. Poster deck beside the headline.                    */}
+      {/*                                                               */}
+      {/* Two earlier attempts were wrong in opposite directions: a     */}
+      {/* boxed square carousel made the fold read as a product grid,   */}
+      {/* and a full-bleed version used the 3:4 posters as a landscape  */}
+      {/* cover, which crops them to a top strip and cuts the can off.  */}
+      {/*                                                               */}
+      {/* The posters are campaign artwork and already carry the can,   */}
+      {/* the flavour name and the strapline, so they are shown whole,  */}
+      {/* at their own aspect, stacked like a deck — active in front,   */}
+      {/* the rest fanned behind for depth — and the headline sits      */}
+      {/* beside them rather than on top, so no text is doubled.        */}
       {/* ============================================================ */}
-      <div ref={heroRef} className="relative">
-        <Section width="wide" space="lg" className="pt-32 md:pt-40">
-          <motion.div
-            style={{ opacity: heroFade }}
-            className="grid items-center gap-14 lg:grid-cols-[1.05fr_0.95fr] lg:gap-12"
-          >
-            <motion.div style={{ y: copyY }}>
+      <div
+        ref={heroRef}
+        className="relative overflow-hidden"
+        onMouseEnter={() => setHeroPaused(true)}
+        onMouseLeave={() => setHeroPaused(false)}
+        onFocusCapture={() => setHeroPaused(true)}
+        onBlurCapture={() => setHeroPaused(false)}
+      >
+        {/* Light field, tinted live by the active flavour. */}
+        <motion.div
+          aria-hidden="true"
+          style={{ opacity: heroFade }}
+          className="pointer-events-none absolute inset-0"
+        >
+          <div
+            className="absolute -top-1/4 left-1/2 h-[75vh] w-[130vw] -translate-x-1/2 blur-[140px] transition-colors duration-1000"
+            style={{
+              background: `radial-gradient(42% 46% at 50% 50%, ${flavour.color}3D, transparent 72%)`,
+            }}
+          />
+          <div className="absolute bottom-0 right-[-10%] h-[50vh] w-[55vw] blur-[140px] [background:radial-gradient(50%_50%_at_50%_50%,#FF4A1226,transparent_72%)]" />
+        </motion.div>
+
+        <Section width="wide" space="lg" className="relative pt-32 md:pt-40">
+          <div className="grid items-center gap-14 lg:grid-cols-[1.02fr_0.98fr] lg:gap-10">
+            {/* Copy */}
+            <motion.div style={{ y: copyY, opacity: heroFade }}>
               <Reveal>
                 <p className="eyebrow mb-6 flex items-center gap-3">
                   <span aria-hidden="true" className="h-px w-8 bg-energy" />
-                  {getSetting("BRAND_NAME", "BUBBLOE")}
+                  {getSetting("BRAND_NAME", "BUBBLOE")} · {CAN_VOLUME}
                 </p>
               </Reveal>
 
               <Reveal delay={0.08}>
-                <h1 className="text-balance font-display text-[2.7rem] uppercase leading-[0.88] tracking-tight text-foreground sm:text-6xl lg:text-[4.6rem]">
+                <h1 className="text-balance font-display text-[2.9rem] uppercase leading-[0.86] tracking-tight text-foreground sm:text-6xl lg:text-[5.2rem]">
                   {getSetting("HERO_TITLE", "MAXIMUM ENERGY")}
                 </h1>
               </Reveal>
 
-              <Reveal delay={0.16}>
-                <p className="mt-7 max-w-md text-base leading-relaxed text-muted">
+              {/* The poster already prints STRAPLINE on its face, so the
+                  line beside it carries the campaign sign-off instead —
+                  otherwise the fold says the same sentence twice. */}
+              <Reveal delay={0.14}>
+                <p
+                  className="mt-6 font-display text-lg uppercase tracking-tight transition-colors duration-700 md:text-2xl"
+                  style={{ color: flavour.color }}
+                >
+                  {BRAND_LINE}
+                </p>
+              </Reveal>
+
+              <Reveal delay={0.2}>
+                <p className="mt-6 max-w-md text-base leading-relaxed text-muted">
                   {getSetting(
                     "HERO_SUBTITLE",
                     "Premium energy drinks for those who never stop. Zero sugar, natural ingredients, explosive flavors.",
@@ -203,7 +267,7 @@ export default function Home() {
                 </p>
               </Reveal>
 
-              <Reveal delay={0.24}>
+              <Reveal delay={0.28}>
                 <div className="mt-10 flex flex-wrap items-center gap-4">
                   <Link
                     href="/shop"
@@ -221,7 +285,30 @@ export default function Home() {
                 </div>
               </Reveal>
 
-              <Reveal delay={0.32}>
+              {/* Flavour switcher doubles as the deck control. */}
+              <Reveal delay={0.34}>
+                <div className="mt-11 flex flex-wrap gap-2">
+                  {FLAVOURS.map((f, i) => (
+                    <button
+                      key={f.id}
+                      type="button"
+                      onClick={() => setActiveFlavour(i)}
+                      onMouseEnter={() => setActiveFlavour(i)}
+                      aria-pressed={i === activeFlavour}
+                      className="rounded-full border px-4 py-2 text-[11px] font-bold uppercase tracking-widest transition-all duration-300"
+                      style={
+                        i === activeFlavour
+                          ? { background: f.color, borderColor: f.color, color: "#140B06" }
+                          : { borderColor: "rgba(247,243,239,0.16)", color: "#A9A099" }
+                      }
+                    >
+                      {f.name}
+                    </button>
+                  ))}
+                </div>
+              </Reveal>
+
+              <Reveal delay={0.4}>
                 <div className="mt-10 flex flex-wrap items-center gap-x-7 gap-y-3">
                   {PROMISES.map((promise) => (
                     <span
@@ -236,23 +323,79 @@ export default function Home() {
               </Reveal>
             </motion.div>
 
-            <Reveal direction="none" delay={0.1}>
-              <motion.div style={{ y: artY, scale: artScale }}>
-                <HeroCarousel
-                  slides={FLAVOURS.map((f) => ({
-                    id: f.id,
-                    name: f.name,
-                    image: f.image,
-                    color: f.color,
-                    tagline: notesLine(f.notes),
-                  }))}
-                  onSlideChange={setActiveFlavour}
+            {/* Poster deck */}
+            <Reveal direction="none" delay={0.12}>
+              <motion.div
+                style={{ y: artY, scale: artScale }}
+                className="relative mx-auto w-full max-w-[21rem] sm:max-w-sm lg:max-w-[26rem]"
+              >
+                {/* Glow under the plate, so it sits in the page. */}
+                <div
+                  aria-hidden="true"
+                  className="absolute -inset-8 rounded-[3rem] blur-[90px] transition-colors duration-1000"
+                  style={{ background: `${flavour.color}24` }}
                 />
+
+                <div className="relative aspect-[3/4] w-full">
+                  {FLAVOURS.map((f, i) => {
+                    // Depth measured from the active card, wrapping round,
+                    // so the fan re-orders itself on every switch.
+                    const depth =
+                      (i - activeFlavour + FLAVOURS.length) % FLAVOURS.length;
+                    const front = depth === 0;
+                    return (
+                      <div
+                        key={f.id}
+                        aria-hidden={!front}
+                        className="absolute inset-0 transition-all duration-[900ms] ease-[cubic-bezier(0.23,1,0.32,1)]"
+                        style={{
+                          transform: `translate3d(${depth * 42}px, ${depth * -24}px, 0) rotate(${depth * 3.4}deg) scale(${1 - depth * 0.05})`,
+                          // The hindmost card is parked invisible so the fan
+                          // never shows four edges at once.
+                          opacity: depth === FLAVOURS.length - 1 ? 0 : 1 - depth * 0.34,
+                          zIndex: FLAVOURS.length - depth,
+                          filter: front ? "none" : "saturate(0.65) brightness(0.8)",
+                        }}
+                      >
+                        <div className="relative h-full w-full overflow-hidden rounded-[1.6rem] border border-line shadow-[0_34px_80px_rgba(0,0,0,0.6)]">
+                          <Image
+                            src={f.poster}
+                            alt={front ? `${f.name} — ${STRAPLINE}` : ""}
+                            fill
+                            sizes="(max-width: 1024px) 85vw, 420px"
+                            priority={i === 0}
+                            className="object-cover"
+                          />
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+
+                {/* Progress pips, mirroring the auto-cycle. */}
+                <div className="mt-8 flex items-center justify-center gap-2.5">
+                  {FLAVOURS.map((f, i) => (
+                    <button
+                      key={f.id}
+                      type="button"
+                      onClick={() => setActiveFlavour(i)}
+                      aria-label={`Show ${f.name}`}
+                      aria-current={i === activeFlavour}
+                      className="h-2 rounded-full transition-all duration-500"
+                      style={{
+                        width: i === activeFlavour ? 36 : 10,
+                        background:
+                          i === activeFlavour ? f.color : "rgba(247,243,239,0.18)",
+                      }}
+                    />
+                  ))}
+                </div>
               </motion.div>
             </Reveal>
-          </motion.div>
+          </div>
         </Section>
       </div>
+
 
       {/* ============================================================ */}
       {/* 2 — Claim band. Always moving, states the promise fast.       */}
@@ -365,10 +508,15 @@ export default function Home() {
               }}
             />
             <div className="relative grid gap-10 sm:grid-cols-3">
+              {/* Each figure is sourced: the count is FLAVOURS.length, the
+                  zero sugar is the DB's own HERO_SUBTITLE, and the volume is
+                  printed on the artwork. An earlier "100% natural flavour"
+                  tile was mine — the copy only ever says "natural
+                  ingredients" — so it is gone. */}
               {[
-                { to: 4, suffix: "", label: "Flavours in the range" },
+                { to: FLAVOURS.length, suffix: "", label: "Flavours in the range" },
                 { to: 0, suffix: "g", label: "Sugar in every can" },
-                { to: 100, suffix: "%", label: "Natural flavour" },
+                { to: 250, suffix: "ML", label: "In every can" },
               ].map((stat) => (
                 <div key={stat.label} className="text-center">
                   <p className="font-display text-5xl tracking-tight text-foreground md:text-6xl">
@@ -533,38 +681,53 @@ export default function Home() {
       </Section>
 
       {/* ============================================================ */}
-      {/* 6 — Social proof.                                             */}
+      {/* 6 — How ordering works. Replaces fabricated testimonials.     */}
       {/* ============================================================ */}
       <Section width="wide" space="md">
         <Reveal>
           <SectionHeading
             align="center"
-            eyebrow="What people say"
-            title="Bought once, kept buying"
+            eyebrow="Getting yours"
+            title="Three steps to a cold can"
           />
         </Reveal>
 
         <div className="mt-14 grid gap-4 md:grid-cols-3">
-          {REVIEWS.map((review, i) => (
-            <Reveal key={review.name} delay={i * 0.08}>
-              <figure className="card flex h-full flex-col p-6">
-                <Quote className="h-6 w-6 shrink-0 text-energy/70" />
-                <blockquote className="mt-4 flex-1 text-sm leading-relaxed text-foreground">
-                  {review.quote}
-                </blockquote>
-                <figcaption className="mt-6 border-t border-line pt-4">
-                  <div className="mb-2 flex gap-0.5" aria-label="Five out of five">
-                    {Array.from({ length: 5 }).map((_, s) => (
-                      <Star key={s} className="h-3.5 w-3.5 fill-energy text-energy" />
-                    ))}
-                  </div>
-                  <p className="text-sm font-bold text-foreground">{review.name}</p>
-                  <p className="text-xs text-faint">{review.role}</p>
-                </figcaption>
-              </figure>
+          {ORDER_STEPS.map((item, i) => (
+            <Reveal key={item.step} delay={i * 0.08}>
+              <article className="card relative flex h-full flex-col overflow-hidden p-7">
+                {/* Oversized step number, set back behind the content. */}
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -right-2 -top-5 font-display text-[6rem] leading-none tracking-tight text-foreground/[0.045]"
+                >
+                  {item.step}
+                </span>
+                <span className="relative inline-flex h-11 w-11 items-center justify-center rounded-xl border border-line bg-surface-2 text-energy">
+                  <item.icon className="h-5 w-5" />
+                </span>
+                <h3 className="relative mt-6 font-display text-lg uppercase tracking-tight text-foreground">
+                  {item.title}
+                </h3>
+                <p className="relative mt-3 text-sm leading-relaxed text-muted">
+                  {item.body}
+                </p>
+              </article>
             </Reveal>
           ))}
         </div>
+
+        <Reveal delay={0.2}>
+          <div className="mt-10 flex justify-center">
+            <Link
+              href="/shop"
+              className="btn-energy group inline-flex items-center justify-center gap-3 whitespace-nowrap px-10 py-4 text-sm uppercase tracking-widest"
+            >
+              Start an order
+              <ArrowRight className="h-4 w-4 shrink-0 transition-transform duration-300 group-hover:translate-x-1" />
+            </Link>
+          </div>
+        </Reveal>
       </Section>
 
       {/* ============================================================ */}

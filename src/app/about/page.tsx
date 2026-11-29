@@ -15,7 +15,15 @@ import { Backdrop } from "@/components/ui/Backdrop";
 import { Reveal } from "@/components/ui/Reveal";
 import { Section } from "@/components/ui/Section";
 import { SectionHeading } from "@/components/ui/SectionHeading";
-import { FLAVOURS } from "@/lib/flavours";
+import {
+  BRAND_LINE,
+  BRAND_SUB,
+  DIFFERENCE,
+  FLAVOURS,
+  GYM_BENEFITS,
+  SPORTS_BENEFITS,
+  STRAPLINE,
+} from "@/lib/flavours";
 import { useSettings } from "@/context/SettingsContext";
 
 const PRINCIPLES = [
@@ -69,6 +77,79 @@ export default function AboutPage() {
             )}
           </p>
         </Reveal>
+      </Section>
+
+      {/* The campaign sheet, shown whole */}
+      <Section width="wide" space="sm">
+        <Reveal>
+          <figure className="overflow-hidden rounded-2xl border border-line">
+            <Image
+              src="/images/campaign-lineup.jpg"
+              alt="BUBBLOE campaign sheet: fuel for sports, the line-up, fuel for gym, and the four flavours"
+              width={1024}
+              height={1536}
+              sizes="(max-width: 1024px) 100vw, 1100px"
+              className="h-auto w-full"
+            />
+            <figcaption className="border-t border-line bg-surface-1 px-6 py-5 text-center">
+              <p className="font-display text-sm uppercase tracking-tight text-foreground md:text-base">
+                {BRAND_LINE}
+              </p>
+              <p className="mt-1 text-[11px] font-bold uppercase tracking-widest text-faint">
+                {BRAND_SUB}
+              </p>
+            </figcaption>
+          </figure>
+        </Reveal>
+      </Section>
+
+      {/* What the sheet claims, as text the page can actually use */}
+      <Section width="wide" space="md">
+        <Reveal>
+          <SectionHeading
+            align="center"
+            eyebrow="The difference"
+            title="Discover the BUBBLOE difference"
+            lead={STRAPLINE}
+          />
+        </Reveal>
+        <div className="mx-auto mt-12 grid max-w-3xl gap-4 sm:grid-cols-3">
+          {DIFFERENCE.map((claim, i) => (
+            <Reveal key={claim} delay={i * 0.07}>
+              <div className="card h-full p-6 text-center">
+                <p className="font-display text-base uppercase tracking-tight text-foreground">
+                  {claim}
+                </p>
+              </div>
+            </Reveal>
+          ))}
+        </div>
+
+        <div className="mt-4 grid gap-4 sm:grid-cols-2">
+          {[
+            { title: "Fuel for sports", lead: "Energy that keeps you ahead.", items: SPORTS_BENEFITS },
+            { title: "Fuel for gym", lead: "Strength. Focus. Muscle.", items: GYM_BENEFITS },
+          ].map((panel, i) => (
+            <Reveal key={panel.title} delay={i * 0.08}>
+              <div className="card h-full p-6">
+                <h3 className="font-display text-lg uppercase tracking-tight text-foreground">
+                  {panel.title}
+                </h3>
+                <p className="mt-2 text-sm text-muted">{panel.lead}</p>
+                <ul className="mt-5 flex flex-wrap gap-2">
+                  {panel.items.map((item) => (
+                    <li
+                      key={item}
+                      className="rounded-full border border-line px-3 py-1.5 text-[11px] font-bold uppercase tracking-widest text-muted"
+                    >
+                      {item}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </Reveal>
+          ))}
+        </div>
       </Section>
 
       {/* The range, as a strip of cans */}
