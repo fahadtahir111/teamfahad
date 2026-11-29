@@ -23,7 +23,12 @@ import { Backdrop } from "@/components/ui/Backdrop";
 import { Reveal } from "@/components/ui/Reveal";
 import { Section } from "@/components/ui/Section";
 import { SectionHeading } from "@/components/ui/SectionHeading";
-import { FLAVOURS, type FlavourPresentation } from "@/lib/flavours";
+import {
+  FLAVOURS,
+  STRAPLINE,
+  CAN_VOLUME,
+  type FlavourPresentation,
+} from "@/lib/flavours";
 import { formatPkr } from "@/lib/currency";
 import { useCart } from "@/context/CartContext";
 import { useSettings } from "@/context/SettingsContext";
@@ -31,24 +36,7 @@ import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { cn } from "@/lib/utils";
 import type { CatalogProduct } from "@/lib/types";
 
-const NOTES: Record<string, { lead: string; notes: string[] }> = {
-  "pure-vanilla": {
-    lead: "A smooth, creamy vanilla built for the long shift rather than the quick hit.",
-    notes: ["Creamy", "Smooth", "Low key"],
-  },
-  "peach-surge": {
-    lead: "An explosive burst of juicy peach, bright from the first sip to the last.",
-    notes: ["Juicy", "Bright", "Tropical"],
-  },
-  "minty-motion": {
-    lead: "Cold and clean. Mint that sharpens everything instead of sitting heavy.",
-    notes: ["Cold", "Clean", "Sharp"],
-  },
-  "berry-blast": {
-    lead: "Wild berries, dark and saturated, straight to the front of your head.",
-    notes: ["Bold", "Dark", "Fruity"],
-  },
-};
+
 
 export default function FlavoursPage() {
   const [active, setActive] = useState<FlavourPresentation>(FLAVOURS[0]);
@@ -79,7 +67,6 @@ export default function FlavoursPage() {
     [products, active],
   );
 
-  const copy = NOTES[active.slug];
 
   return (
     <div className="relative">
@@ -148,11 +135,11 @@ export default function FlavoursPage() {
                   {active.name}
                 </h2>
                 <p className="mt-5 max-w-md text-base leading-relaxed text-muted">
-                  {copy?.lead}
+                  {STRAPLINE}
                 </p>
 
                 <div className="mt-7 flex flex-wrap gap-2">
-                  {copy?.notes.map((note) => (
+                  {active.notes.map((note) => (
                     <span
                       key={note}
                       className="rounded-full border border-line px-3 py-1.5 text-[11px] font-bold uppercase tracking-widest text-muted"
@@ -167,6 +154,9 @@ export default function FlavoursPage() {
                     <>
                       <span className="font-display text-2xl tracking-tight text-foreground">
                         {formatPkr(product.price)}
+                        <span className="ml-2 align-middle text-xs font-bold uppercase tracking-widest text-faint">
+                          {CAN_VOLUME}
+                        </span>
                       </span>
                       <button
                         type="button"
@@ -209,7 +199,7 @@ export default function FlavoursPage() {
           {/* The can                                                     */}
           {/* ---------------------------------------------------------- */}
           <div className="order-1 lg:order-2">
-            <div className="relative mx-auto aspect-square w-full max-w-lg">
+            <div className="relative mx-auto aspect-[3/4] w-full max-w-md">
               <motion.div
                 key={`${active.id}-glow`}
                 aria-hidden="true"
@@ -232,7 +222,7 @@ export default function FlavoursPage() {
                 >
                   <div className="relative h-full w-full overflow-hidden rounded-3xl border border-line">
                     <Image
-                      src={active.image}
+                      src={active.poster}
                       alt={`${active.name} energy drink`}
                       fill
                       sizes="(max-width: 1024px) 90vw, 45vw"

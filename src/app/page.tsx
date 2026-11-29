@@ -24,6 +24,8 @@ import {
   Leaf,
   Quote,
   ShieldCheck,
+  Dumbbell,
+  PersonStanding,
   Snowflake,
   Sparkles,
   Star,
@@ -38,48 +40,56 @@ import { Marquee } from "@/components/ui/Marquee";
 import { Reveal } from "@/components/ui/Reveal";
 import { Section } from "@/components/ui/Section";
 import { SectionHeading } from "@/components/ui/SectionHeading";
-import { FLAVOURS } from "@/lib/flavours";
+import {
+  BRAND_LINE,
+  BRAND_SUB,
+  CAN_VOLUME,
+  DIFFERENCE,
+  FLAVOURS,
+  GYM_BENEFITS,
+  SPORTS_BENEFITS,
+  STRAPLINE,
+} from "@/lib/flavours";
 import { formatPkr } from "@/lib/currency";
 import { useSettings } from "@/context/SettingsContext";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import type { CatalogProduct } from "@/lib/types";
 
-const TAGLINES: Record<string, string> = {
-  "pure-vanilla": "Smooth and creamy, built for the long shift.",
-  "peach-surge": "An explosive burst of juicy peach.",
-  "minty-motion": "Cold, clean and sharp from the first sip.",
-  "berry-blast": "Wild berries, straight to the front of your head.",
-};
+/** The three words each poster gives its flavour, as one line. */
+const notesLine = (notes: readonly string[]) => notes.join(" · ");
 
+/** Straight off the posters. */
 const CLAIMS = [
-  "ZERO SUGAR",
-  "NATURAL FLAVOURS",
-  "NO ARTIFICIAL PRESERVATIVES",
-  "FOUR FLAVOURS",
-  "CHILLED & READY",
-  "MADE FOR THE LONG SHIFT",
+  STRAPLINE,
+  "4 BOLD FLAVORS",
+  "ENDLESS ENERGY",
+  "ZERO CRASH",
+  "FUEL FOR SPORTS, GYM & EVERY ADVENTURE",
+  CAN_VOLUME,
 ];
 
+/** "DISCOVER THE BUBBLOE DIFFERENCE" — the three claims on the campaign
+    sheet, with the supporting line written to match each one. */
 const PILLARS = [
   {
-    icon: Zap,
-    title: "Energy that holds",
-    body: "Built for a steady lift through the afternoon rather than a spike and a crash an hour later.",
+    icon: Leaf,
+    title: DIFFERENCE[0],
+    body: "Real flavour built on quality inputs, not a shortcut list.",
   },
   {
-    icon: Leaf,
-    title: "Natural flavours",
-    body: "Real flavour, no artificial preservatives. The ingredient list is short because short is harder.",
+    icon: Zap,
+    title: DIFFERENCE[1],
+    body: "Energy you can plan a session around, from the first sip.",
   },
   {
     icon: ShieldCheck,
-    title: "Zero sugar",
-    body: "All of the taste, none of the sugar load. You should not have to budget for your drink.",
+    title: DIFFERENCE[2],
+    body: "The lift holds. No spike, no slump an hour later.",
   },
   {
     icon: Snowflake,
     title: "Best served cold",
-    body: "Every flavour is tuned to be drunk chilled, which is how it leaves our shelf and reaches yours.",
+    body: `Every ${CAN_VOLUME} can is tuned to be drunk chilled.`,
   },
 ];
 
@@ -234,7 +244,7 @@ export default function Home() {
                     name: f.name,
                     image: f.image,
                     color: f.color,
-                    tagline: TAGLINES[f.slug] ?? "",
+                    tagline: notesLine(f.notes),
                   }))}
                   onSlideChange={setActiveFlavour}
                 />
@@ -268,7 +278,7 @@ export default function Home() {
           <SectionHeading
             eyebrow="The range"
             title="Four flavours, one standard"
-            lead="Every can is zero sugar and built on natural flavour. Pick the one that sounds like your kind of day."
+            lead="4 bold flavors. Endless energy. Pick the one that sounds like your kind of day."
           />
         </Reveal>
 
@@ -322,7 +332,7 @@ export default function Home() {
                     className="overflow-hidden"
                   >
                     <p className="pt-3 text-sm leading-relaxed text-muted">
-                      {TAGLINES[f.slug]}
+                      {notesLine(f.notes)}
                     </p>
                   </motion.div>
                 </button>
@@ -414,6 +424,115 @@ export default function Home() {
       </Section>
 
       {/* ============================================================ */}
+      {/* 5b — Poster wall. The campaign artwork, full bleed.            */}
+      {/* ============================================================ */}
+      <Section width="wide" space="md">
+        <Reveal>
+          <SectionHeading
+            align="center"
+            eyebrow="The campaign"
+            title="Explore our 4 explosive flavors"
+            lead={STRAPLINE}
+          />
+        </Reveal>
+
+        <div className="mt-14 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {FLAVOURS.map((f, i) => (
+            <Reveal key={`poster-${f.id}`} delay={i * 0.07}>
+              <Link
+                href="/flavours"
+                className="group block overflow-hidden rounded-2xl border border-line focus-visible:outline-none"
+              >
+                <div className="relative aspect-[3/4] w-full overflow-hidden">
+                  <Image
+                    src={f.poster}
+                    alt={`${f.name} poster`}
+                    fill
+                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+                    className="object-cover transition-transform duration-700 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:scale-105"
+                  />
+                  <div
+                    aria-hidden="true"
+                    className="absolute inset-0 bg-gradient-to-t from-[#0B0A09] via-transparent to-transparent opacity-80"
+                  />
+                  <div className="absolute inset-x-0 bottom-0 p-4">
+                    <p
+                      className="text-[11px] font-bold uppercase tracking-widest"
+                      style={{ color: f.color }}
+                    >
+                      {notesLine(f.notes)}
+                    </p>
+                  </div>
+                </div>
+              </Link>
+            </Reveal>
+          ))}
+        </div>
+      </Section>
+
+      {/* ============================================================ */}
+      {/* 5c — Fuel for sports / fuel for gym.                           */}
+      {/* ============================================================ */}
+      <Section width="wide" space="md">
+        <div className="grid gap-4 md:grid-cols-2">
+          {[
+            {
+              icon: PersonStanding,
+              kicker: "Fuel for",
+              title: "Sports",
+              lead: "Energy that keeps you ahead.",
+              items: SPORTS_BENEFITS,
+              image: "/images/hero-male.jpg",
+            },
+            {
+              icon: Dumbbell,
+              kicker: "Fuel for",
+              title: "Gym",
+              lead: "Strength. Focus. Muscle.",
+              items: GYM_BENEFITS,
+              image: "/images/hero-female.jpg",
+            },
+          ].map((panel, i) => (
+            <Reveal key={panel.title} delay={i * 0.08}>
+              <article className="group relative h-full overflow-hidden rounded-2xl border border-line">
+                <Image
+                  src={panel.image}
+                  alt=""
+                  fill
+                  sizes="(max-width: 768px) 100vw, 50vw"
+                  className="object-cover transition-transform duration-700 group-hover:scale-105"
+                />
+                <div
+                  aria-hidden="true"
+                  className="absolute inset-0 bg-gradient-to-t from-[#0B0A09] via-[#0B0A09]/80 to-[#0B0A09]/35"
+                />
+                <div className="relative flex h-full flex-col justify-end p-7 md:p-9">
+                  <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-line bg-surface-2/80 text-energy backdrop-blur">
+                    <panel.icon className="h-5 w-5" />
+                  </span>
+                  <p className="eyebrow mt-6">{panel.kicker}</p>
+                  <h3 className="mt-1 font-display text-3xl uppercase leading-none tracking-tight text-foreground md:text-4xl">
+                    {panel.title}
+                  </h3>
+                  <p className="mt-3 text-sm text-muted">{panel.lead}</p>
+                  <ul className="mt-6 flex flex-wrap gap-2">
+                    {panel.items.map((item) => (
+                      <li
+                        key={item}
+                        className="rounded-full border border-line bg-surface-1/70 px-3 py-1.5 text-[11px] font-bold uppercase tracking-widest text-muted backdrop-blur"
+                      >
+                        {item}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </article>
+            </Reveal>
+          ))}
+        </div>
+      </Section>
+
+      {/* ============================================================ */}
       {/* 6 — Social proof.                                             */}
       {/* ============================================================ */}
       <Section width="wide" space="md">
@@ -462,7 +581,7 @@ export default function Home() {
                 name={f.name}
                 image={f.image}
                 color={f.color}
-                tagline={TAGLINES[f.slug]}
+                tagline={notesLine(f.notes)}
                 price={priceFor(f.slug)}
               />
             </Reveal>
@@ -483,12 +602,12 @@ export default function Home() {
             />
             <div className="relative">
               <h2 className="mx-auto max-w-2xl text-balance font-display text-3xl uppercase leading-[0.95] tracking-tight text-foreground md:text-5xl">
-                {getSetting("ABOUT_TITLE", "READY TO POWER UP?")}
+                {getSetting("ABOUT_TITLE", BRAND_LINE)}
               </h2>
               <p className="mx-auto mt-5 max-w-xl text-sm leading-relaxed text-muted md:text-base">
                 {getSetting(
                   "BRAND_MANIFESTO",
-                  "Engineered for peak performance and explosive flavors.",
+                  `${BRAND_SUB}. ${STRAPLINE}`,
                 )}
               </p>
               <Link

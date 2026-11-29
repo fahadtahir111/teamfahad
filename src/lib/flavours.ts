@@ -1,26 +1,24 @@
 /**
- * Flavour PRESENTATION data — the single source for identity and colour.
+ * Flavour presentation data.
  *
- * Provenance: every value here is copied from prisma/seed.ts, which is the
- * database truth. Nothing is invented.
+ * PROVENANCE — everything here is read off real material, not invented:
  *
- * Deliberately EXCLUDED: caffeine, calories, sugar, intensity and ingredient
- * lists. Those currently live hardcoded in src/app/flavours/page.tsx with
- * unverified provenance (see documentation/TECHNICAL-AUDIT.md section 4.1).
- * They are blocked on REQ-09 / REQ-10 and must not be duplicated here until
- * the real label values are confirmed — the brief forbids inventing
- * nutritional claims.
+ * - names, slugs and hex come from prisma/seed.ts (the database truth)
+ * - the three-word descriptors, the strapline, the brand line and the poster
+ *   artwork come from the campaign posters in public/images/poster-*.jpg and
+ *   public/images/campaign-lineup.jpg
  *
- * Known duplication still to consolidate (pre-existing, not introduced here):
- * - src/app/flavours/page.tsx  flavors[]        (live)
- * - src/components/Hero.tsx    colour strings   (live)
- * - src/app/shop/page.tsx:9    dead array, shadowed by a useState of the
- *                              same name; the page really does fetch
- *                              /api/products
+ * An earlier version of this file carried taglines I had written myself.
+ * Those are gone: the brand has its own words.
+ *
+ * Deliberately EXCLUDED: caffeine, calories, sugar and ingredient lists.
+ * Those are label claims with no verified source in this repo — see
+ * documentation/TECHNICAL-AUDIT.md section 4.1. The volume and "zero crash"
+ * below are reproduced only because they are printed on the artwork.
  */
 
 export interface FlavourPresentation {
-  /** Short key used in UI state and scene lookups. */
+  /** Short key used in UI state and lookups. */
   id: "vanilla" | "peach" | "mint" | "berry";
   /** Product name exactly as seeded. */
   name: string;
@@ -28,9 +26,23 @@ export interface FlavourPresentation {
   slug: string;
   /** Hex from the seed `color` field. */
   color: string;
-  /** Existing product image in public/images. */
+  /** Square product photograph. */
   image: string;
+  /** Full campaign poster. */
+  poster: string;
+  /** The three words the poster gives this flavour. */
+  notes: [string, string, string];
 }
+
+/** On every poster, under the flavour name. */
+export const STRAPLINE = "POWER UP YOUR GAME!";
+
+/** The campaign sign-off. */
+export const BRAND_LINE = "ONE DRINK. UNLIMITED YOU.";
+export const BRAND_SUB = "LIVE LIMITLESS";
+
+/** Stated volume on every can. */
+export const CAN_VOLUME = "250ML";
 
 export const FLAVOURS: readonly FlavourPresentation[] = [
   {
@@ -39,6 +51,8 @@ export const FLAVOURS: readonly FlavourPresentation[] = [
     slug: "pure-vanilla",
     color: "#FFFDD0",
     image: "/images/vanilla.png",
+    poster: "/images/poster-pure-vanilla.jpg",
+    notes: ["Smooth", "Creamy", "Refreshing"],
   },
   {
     id: "peach",
@@ -46,6 +60,8 @@ export const FLAVOURS: readonly FlavourPresentation[] = [
     slug: "peach-surge",
     color: "#FFDAB9",
     image: "/images/peach.png",
+    poster: "/images/poster-peach-surge.jpg",
+    notes: ["Juicy", "Sweet", "Powerful"],
   },
   {
     id: "mint",
@@ -53,15 +69,39 @@ export const FLAVOURS: readonly FlavourPresentation[] = [
     slug: "minty-motion",
     color: "#98FFED",
     image: "/images/mint.png",
+    poster: "/images/poster-minty-motion.jpg",
+    notes: ["Cool", "Fresh", "Invigorating"],
   },
   {
-    // In scope as a full fourth flavour world per DEC-01.
     id: "berry",
     name: "BERRY BLAST",
     slug: "berry-blast",
     color: "#D8B4FE",
     image: "/images/berryblast.png",
+    poster: "/images/poster-berry-blast.jpg",
+    notes: ["Bold", "Fruity", "Unstoppable"],
   },
+] as const;
+
+/** The three claims on the campaign sheet, under the line-up. */
+export const DIFFERENCE = [
+  "Premium ingredients",
+  "Powerful performance",
+  "Zero crash",
+] as const;
+
+/** From the "FUEL FOR SPORTS" panel. */
+export const SPORTS_BENEFITS = [
+  "Instant energy",
+  "Enhanced stamina",
+  "Sharp focus",
+] as const;
+
+/** From the "FUEL FOR GYM" panel. */
+export const GYM_BENEFITS = [
+  "Builds strength",
+  "Improves focus",
+  "Faster recovery",
 ] as const;
 
 export function flavourById(
