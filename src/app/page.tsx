@@ -337,73 +337,29 @@ export default function Home() {
               </Reveal>
             </motion.div>
 
-            {/* Poster deck */}
+            {/* Hero Commercial Reel */}
             <Reveal direction="none" delay={0.12}>
               <motion.div
                 style={{ y: artY, scale: artScale }}
-                className="relative mx-auto w-full max-w-[21rem] sm:max-w-sm lg:max-w-[26rem]"
+                className="relative mx-auto w-full max-w-[20rem] sm:max-w-[22rem] lg:max-w-[24rem]"
               >
-                {/* Glow under the plate, so it sits in the page. */}
+                {/* Glow under the reel, tinted by the active flavour. */}
                 <div
                   aria-hidden="true"
                   className="absolute -inset-8 rounded-[3rem] blur-[90px] transition-colors duration-1000"
-                  style={{ background: `${flavour.color}24` }}
+                  style={{ background: `${flavour.color}2E` }}
                 />
 
-                <div className="relative aspect-[3/4] w-full">
-                  {FLAVOURS.map((f, i) => {
-                    // Depth measured from the active card, wrapping round,
-                    // so the fan re-orders itself on every switch.
-                    const depth =
-                      (i - activeFlavour + FLAVOURS.length) % FLAVOURS.length;
-                    const front = depth === 0;
-                    return (
-                      <div
-                        key={f.id}
-                        aria-hidden={!front}
-                        className="absolute inset-0 transition-all duration-[900ms] ease-[cubic-bezier(0.23,1,0.32,1)]"
-                        style={{
-                          transform: `translate3d(${depth * 42}px, ${depth * -24}px, 0) rotate(${depth * 3.4}deg) scale(${1 - depth * 0.05})`,
-                          // The hindmost card is parked invisible so the fan
-                          // never shows four edges at once.
-                          opacity: depth === FLAVOURS.length - 1 ? 0 : 1 - depth * 0.34,
-                          zIndex: FLAVOURS.length - depth,
-                          filter: front ? "none" : "saturate(0.65) brightness(0.8)",
-                        }}
-                      >
-                        <div className="relative h-full w-full overflow-hidden rounded-[1.6rem] border border-line shadow-[0_34px_80px_rgba(0,0,0,0.6)]">
-                          <Image
-                            src={f.poster}
-                            alt={front ? `${f.name} — ${STRAPLINE}` : ""}
-                            fill
-                            sizes="(max-width: 1024px) 85vw, 420px"
-                            priority={i === 0}
-                            className="object-cover"
-                          />
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-
-                {/* Progress pips, mirroring the auto-cycle. */}
-                <div className="mt-8 flex items-center justify-center gap-2.5">
-                  {FLAVOURS.map((f, i) => (
-                    <button
-                      key={f.id}
-                      type="button"
-                      onClick={() => setActiveFlavour(i)}
-                      aria-label={`Show ${f.name}`}
-                      aria-current={i === activeFlavour}
-                      className="h-2 rounded-full transition-all duration-500"
-                      style={{
-                        width: i === activeFlavour ? 36 : 10,
-                        background:
-                          i === activeFlavour ? f.color : "rgba(247,243,239,0.18)",
-                      }}
-                    />
-                  ))}
-                </div>
+                <VideoReel
+                  src="/videos/commercial-1.mp4"
+                  poster={flavour.poster}
+                  badge="BUBBLOE Commercial"
+                  subtitle={flavour.name}
+                  title={STRAPLINE}
+                  accentColor={flavour.color}
+                  allowAudio={true}
+                  className="relative aspect-[9/16] w-full rounded-[1.75rem] border border-line shadow-[0_34px_80px_rgba(0,0,0,0.65)]"
+                />
               </motion.div>
             </Reveal>
           </div>
