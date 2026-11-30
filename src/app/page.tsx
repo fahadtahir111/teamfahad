@@ -38,6 +38,7 @@ import { Marquee } from "@/components/ui/Marquee";
 import { Reveal } from "@/components/ui/Reveal";
 import { Section } from "@/components/ui/Section";
 import { SectionHeading } from "@/components/ui/SectionHeading";
+import { VideoReel } from "@/components/ui/VideoReel";
 import {
   BRAND_LINE,
   BRAND_SUB,
@@ -214,12 +215,25 @@ export default function Home() {
         onFocusCapture={() => setHeroPaused(true)}
         onBlurCapture={() => setHeroPaused(false)}
       >
-        {/* Light field, tinted live by the active flavour. */}
+        {/* Ambient commercial motion + light field, tinted live by the active flavour. */}
         <motion.div
           aria-hidden="true"
           style={{ opacity: heroFade }}
           className="pointer-events-none absolute inset-0"
         >
+          {!reduced && (
+            <video
+              src="/videos/commercial-1.mp4"
+              poster="/images/campaign-banner-wide.jpg"
+              autoPlay
+              muted
+              loop
+              playsInline
+              preload="auto"
+              className="h-full w-full object-cover opacity-[0.14] blur-[2px] saturate-125"
+            />
+          )}
+          <div className="absolute inset-0 bg-gradient-to-b from-background/70 via-background/40 to-background" />
           <div
             className="absolute -top-1/4 left-1/2 h-[75vh] w-[130vw] -translate-x-1/2 blur-[140px] transition-colors duration-1000"
             style={{
@@ -425,21 +439,44 @@ export default function Home() {
           />
         </Reveal>
 
-        <div className="mt-14 grid gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16">
-          <div className="lg:sticky lg:top-28 lg:self-start">
+        <div className="mt-14 grid items-start gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16">
+          <div>
             <div className="relative aspect-square w-full overflow-hidden rounded-[1.75rem] border border-line">
-              {FLAVOURS.map((f, i) => (
-                <Image
-                  key={f.id}
-                  src={f.image}
-                  alt={f.name}
-                  fill
-                  sizes="(max-width: 1024px) 90vw, 45vw"
-                  className={`object-cover transition-opacity duration-700 ${
-                    i === activeFlavour ? "opacity-100" : "opacity-0"
-                  }`}
-                />
-              ))}
+              {FLAVOURS.map((f, i) => {
+                const active = i === activeFlavour;
+                if (f.slug === "peach-surge" && !reduced) {
+                  return (
+                    <div
+                      key={f.id}
+                      className={`absolute inset-0 transition-opacity duration-700 ${
+                        active ? "opacity-100" : "pointer-events-none opacity-0"
+                      }`}
+                    >
+                      <VideoReel
+                        src="/videos/peach-surge-reveal.mp4"
+                        poster={f.image}
+                        badge="Product Reveal"
+                        accentColor={f.color}
+                        allowAudio={false}
+                        showControls={false}
+                        className="h-full w-full"
+                      />
+                    </div>
+                  );
+                }
+                return (
+                  <Image
+                    key={f.id}
+                    src={f.image}
+                    alt={f.name}
+                    fill
+                    sizes="(max-width: 1024px) 90vw, 45vw"
+                    className={`object-cover transition-opacity duration-700 ${
+                      active ? "opacity-100" : "opacity-0"
+                    }`}
+                  />
+                );
+              })}
             </div>
           </div>
 
@@ -533,6 +570,64 @@ export default function Home() {
       </Section>
 
       {/* ============================================================ */}
+      {/* 4b — In motion. Vertical commercials & product reveal.        */}
+      {/* ============================================================ */}
+      <Section width="wide" space="md">
+        <Reveal>
+          <SectionHeading
+            eyebrow="In motion"
+            title="Watch the energy hit"
+            lead="Shot in vertical 9:16 — tap sound on any reel or let them play as you scroll."
+          />
+        </Reveal>
+
+        <div className="mt-12 grid gap-5 sm:grid-cols-3">
+          {[
+            {
+              src: "/videos/commercial-1.mp4",
+              poster: "/images/poster-minty-motion.jpg",
+              badge: "Commercial 01",
+              subtitle: "Sports & Stamina",
+              title: "Fuel for every session",
+              accent: "#98FFED",
+              allowAudio: true,
+            },
+            {
+              src: "/videos/peach-surge-reveal.mp4",
+              poster: "/images/poster-peach-surge.jpg",
+              badge: "Product Reveal",
+              subtitle: "250ML Chilled Can",
+              title: "Peach Surge",
+              accent: "#FFDAB9",
+              allowAudio: false,
+            },
+            {
+              src: "/videos/commercial-2.mp4",
+              poster: "/images/poster-berry-blast.jpg",
+              badge: "Commercial 02",
+              subtitle: "Live Limitless",
+              title: "Power up your game",
+              accent: "#D8B4FE",
+              allowAudio: true,
+            },
+          ].map((reel, i) => (
+            <Reveal key={reel.src} delay={i * 0.08}>
+              <VideoReel
+                src={reel.src}
+                poster={reel.poster}
+                badge={reel.badge}
+                subtitle={reel.subtitle}
+                title={reel.title}
+                accentColor={reel.accent}
+                allowAudio={reel.allowAudio}
+                className="aspect-[9/16] w-full rounded-[1.75rem] border border-line shadow-[0_24px_60px_rgba(0,0,0,0.5)]"
+              />
+            </Reveal>
+          ))}
+        </div>
+      </Section>
+
+      {/* ============================================================ */}
       {/* 5 — Pillars. Split heading, grid of reasons.                  */}
       {/* ============================================================ */}
       <Section width="wide" space="md">
@@ -616,6 +711,40 @@ export default function Home() {
             </Reveal>
           ))}
         </div>
+
+        {/* Full-width campaign lineup banner */}
+        <Reveal delay={0.12}>
+          <Link
+            href="/shop"
+            className="group relative mt-8 block overflow-hidden rounded-3xl border border-line"
+          >
+            <div className="relative aspect-[16/7] w-full overflow-hidden sm:aspect-[21/9]">
+              <Image
+                src="/images/campaign-banner-wide.jpg"
+                alt="BUBBLOE Energy Drink full range — Power Up Your Game"
+                fill
+                sizes="100vw"
+                className="object-cover transition-transform duration-700 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:scale-[1.03]"
+              />
+              <div
+                aria-hidden="true"
+                className="absolute inset-0 bg-gradient-to-t from-[#0B0A09]/85 via-transparent to-transparent"
+              />
+              <div className="absolute inset-x-0 bottom-0 flex flex-wrap items-center justify-between gap-4 p-5 md:p-8">
+                <div>
+                  <p className="eyebrow">More Energy · More Life</p>
+                  <p className="mt-1 font-display text-xl uppercase tracking-tight text-foreground md:text-2xl">
+                    Build your chilled pack
+                  </p>
+                </div>
+                <span className="btn-energy inline-flex items-center gap-2 px-6 py-3 text-xs uppercase tracking-widest">
+                  Order now
+                  <ArrowRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-1" />
+                </span>
+              </div>
+            </div>
+          </Link>
+        </Reveal>
       </Section>
 
       {/* ============================================================ */}
@@ -750,6 +879,23 @@ export default function Home() {
             </Reveal>
           ))}
         </div>
+      </Section>
+
+      {/* Official profile / community banner */}
+      <Section width="wide" space="sm">
+        <Reveal>
+          <div className="card overflow-hidden p-3 md:p-4">
+            <div className="relative aspect-[21/9] w-full overflow-hidden rounded-2xl">
+              <Image
+                src="/images/campaign-official-profile.jpg"
+                alt="BUBBLOE Official Profile — Follow Us"
+                fill
+                sizes="100vw"
+                className="object-cover"
+              />
+            </div>
+          </div>
+        </Reveal>
       </Section>
 
       <Section width="default" space="lg">

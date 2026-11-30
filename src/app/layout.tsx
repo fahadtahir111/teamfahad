@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { Archivo_Black, Manrope } from "next/font/google";
 import "./globals.css";
-import { CustomCursor } from "@/components/CustomCursor";
 import { PageTransition } from "@/components/PageTransition";
 import { SmoothScroll } from "@/components/SmoothScroll";
 import { ClientProviders } from "@/components/providers/ClientProviders";
@@ -45,7 +44,6 @@ export default function RootLayout({
     >
       <body className="antialiased relative" suppressHydrationWarning>
         <ClientProviders>
-          <CustomCursor />
           <LayoutWrapper>
             <SmoothScroll>
               <PageTransition>{children}</PageTransition>

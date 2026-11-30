@@ -12,6 +12,7 @@
     "postinstall": "prisma generate"
   },
   "dependencies": {
+    "@gsap/react": "^2.1.2",
     "@prisma/client": "6.19.1",
     "@types/bcryptjs": "2.4.6",
     "axios": "^1.13.3",
