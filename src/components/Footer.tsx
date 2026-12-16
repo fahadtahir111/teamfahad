@@ -94,6 +94,12 @@ export const Footer = ({ settings = [] }: { settings?: AppSetting[] }) => {
                     <p className="text-[10px] font-medium text-foreground/30">
                         Made in <span className="text-energy font-bold">{getSetting("FOOTER_COUNTRY") || "Pakistan"}</span> | CEO: <span className="text-energy font-bold">{getSetting("FOOTER_CEO") || "Muhammad Fahad"}</span>
                     </p>
+                    <p className="text-xs font-medium text-foreground/50">
+                        Managed by <strong className="text-foreground/70">Optirix Solutions</strong> ·{" "}
+                        <a href="https://www.optirixsolutions.com" target="_blank" rel="noopener noreferrer" className="hover:text-energy hover:underline transition-colors">
+                            www.optirixsolutions.com
+                        </a>
+                    </p>
                 </div>
                 <div className="flex gap-8">
                     <Link href="#" className="text-[10px] font-display uppercase tracking-widest text-foreground/20 hover:text-energy transition-colors italic">Privacy Policy</Link>
